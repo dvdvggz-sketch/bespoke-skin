@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="BESPOKE SKIN — Korean Beauty, Curated Just for You. Tell us about your skin and budget, and we personally select Korean skincare products for you.">
+<title>BESPOKE SKIN</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Fixed milky-blush backdrop (always light): the mascot's own frosted pink in soft clouds on clean white -->
+<div class="bg" aria-hidden="true">
+  <span class="glow glow-blush"></span>
+  <span class="glow glow-petal"></span>
+  <span class="glow glow-rose"></span>
+  <span class="glow glow-milk"></span>
+  <span class="glow glow-pearl"></span>
+
+  <svg class="shape shape-star-blush" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="bsStarBlush" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDECF2"/><stop offset=".55" stop-color="#FFD1E1"/><stop offset="1" stop-color="#F8B9CE"/></linearGradient></defs>
+    <path d="M100 12 125 68 186 75 140 116 153 176 100 144 47 176 60 116 14 75 75 68Z" fill="url(#bsStarBlush)"/>
+  </svg>
+
+  <svg class="shape shape-heart-petal" viewBox="0 0 120 110" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="bsHeartPetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE5EE"/><stop offset=".55" stop-color="#FFD1E1"/><stop offset="1" stop-color="#F8B9CE"/></linearGradient></defs>
+    <path d="M60 100C26 76 8 56 8 36 8 19 21 8 36 8c10 0 19 5 24 14 5-9 14-14 24-14 15 0 28 11 28 28 0 20-18 40-52 64Z" fill="url(#bsHeartPetal)"/>
+  </svg>
+
+  <svg class="shape shape-star-milk" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="bsStarMilk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDECF2"/><stop offset=".5" stop-color="#FFE5EE"/><stop offset="1" stop-color="#FFD1E1"/></linearGradient></defs>
+    <path d="M100 12 125 68 186 75 140 116 153 176 100 144 47 176 60 116 14 75 75 68Z" fill="url(#bsStarMilk)"/>
+  </svg>
+
+  <svg class="shape shape-clover-blush" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="bsCloverBlush" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE5EE"/><stop offset=".55" stop-color="#FFD1E1"/><stop offset="1" stop-color="#F8B9CE"/></linearGradient></defs>
+    <circle cx="42" cy="42" r="30" fill="url(#bsCloverBlush)"/>
+    <circle cx="80" cy="42" r="28" fill="url(#bsCloverBlush)"/>
+    <circle cx="42" cy="80" r="28" fill="url(#bsCloverBlush)"/>
+    <circle cx="80" cy="80" r="30" fill="url(#bsCloverBlush)"/>
+    <rect x="48" y="48" width="28" height="28" rx="8" fill="url(#bsCloverBlush)"/>
+  </svg>
+
+  <svg class="shape shape-squircle-shell" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="bsSquircleShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F2F4"/><stop offset=".55" stop-color="#FDECF2"/><stop offset="1" stop-color="#FFD1E1"/></linearGradient></defs>
+    <rect x="6" y="6" width="108" height="108" rx="36" fill="url(#bsSquircleShell)"/>
+  </svg>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button type="button" class="wordmark" id="wordmark" aria-label="BESPOKE SKIN — home">BESPOKE SKIN</button>
+    <span class="topbar-note">Seoul · Korea</span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================ HOME ============================ -->
+  <section class="view" id="view-home" data-view="home">
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-top">
+          <p class="hero-sub">Korean Beauty, Curated Just for You.</p>
+          <span class="hero-mascot" id="heroMascot"><img src="mascot.png" alt="Jeong" width="86" height="114" decoding="async"></span>
+        </div>
+        <h1 class="hero-title"><span>STOP SEARCHING.</span><span>START FINDING.</span></h1>
+        <p class="hero-kicker">Your Perfect Korean Skincare Routine Starts Here.</p>
+        <p class="hero-desc">Tell us about your skin and your skincare goals. We’ll personally select Korean skincare products based on your skin profile and budget.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn" data-goto="quiz">Find My Skincare</button>
+          <a class="btn soft" href="#how">How It Works</a>
+        </div>
+        <p class="hero-note">Every skin profile is read and answered by hand — by a real person, in Korea.</p>
+      </div>
+    </section>
+
+    <div class="band">
+      <p>The Right Korean Skincare, Without the Guesswork.</p>
+      <small>Less Guessing · Less Wasted Money · More Confidence in Your Skincare Choices</small>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how">
+      <div class="sec-head">
+        <h2 class="sec-title">How It Works</h2>
+      </div>
+      <div class="steps3">
+        <article class="step3">
+          <div class="step3-num"><small>STEP</small>01</div>
+          <h3 class="step3-title">Understand Your Skin</h3>
+          <p class="step3-text">Tell us about your skin type, concerns, sensitivities, and current routine.</p>
+        </article>
+        <article class="step3">
+          <div class="step3-num"><small>STEP</small>02</div>
+          <h3 class="step3-title">Get Your Personal Selection</h3>
+          <p class="step3-text">We personally review your skin profile and handpick Korean skincare products based on your individual needs and budget.</p>
+        </article>
+        <article class="step3">
+          <div class="step3-num"><small>STEP</small>03</div>
+          <h3 class="step3-title">Buy Only What Makes Sense</h3>
+          <p class="step3-text">Review your personalized recommendations, choose the products you want, and have them delivered internationally from South Korea.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- WHY PERSONALIZED -->
+    <section class="section" id="why">
+      <div class="sec-head">
+        <h2 class="sec-title">Why Personalized Korean Skincare?</h2>
+        <p class="sec-lead">Thousands of Korean skincare products. Countless ingredients. Endless reviews. Finding the right products for your skin shouldn’t be this complicated.</p>
+      </div>
+      <div class="value-card">
+        <p><strong>Tell us about your skin, your concerns, and your budget.</strong> We’ll personally review your profile and select Korean skincare products that make sense for you.</p>
+      </div>
+      <ol class="benefit-list" style="margin-top:12px">
+        <li class="benefit"><b>1</b><span>Save time researching Korean skincare.</span></li>
+        <li class="benefit"><b>2</b><span>Reduce unnecessary purchases and trial-and-error.</span></li>
+        <li class="benefit"><b>3</b><span>Find products based on individual skin concerns.</span></li>
+        <li class="benefit"><b>4</b><span>Receive recommendations within a preferred budget.</span></li>
+        <li class="benefit"><b>5</b><span>Understand why each product has been selected.</span></li>
+        <li class="benefit"><b>6</b><span>Purchase only the products that are relevant to your routine.</span></li>
+        <li class="benefit"><b>7</b><span>Access Korean skincare products without needing to understand the entire Korean beauty market.</span></li>
+      </ol>
+    </section>
+
+    <!-- VALUE PROPOSITION -->
+    <section class="section" id="value">
+      <div class="value-card">
+        <h2 class="value-title">NOT MORE PRODUCTS.<br>BETTER CHOICES.</h2>
+        <p>You don’t need another random skincare haul.</p>
+        <p><strong>You need products that have a reason to be in your routine.</strong></p>
+        <p>We help you navigate Korean skincare without endless searching, confusing ingredient lists, and unnecessary purchases.</p>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="section" id="process">
+      <div class="sec-head">
+        <h2 class="sec-title">How Our Selection Process Works</h2>
+        <p class="sec-lead">No automatic matching. No sales pressure. One person reads your profile and builds your selection from scratch.</p>
+      </div>
+      <ol class="process-list">
+        <li class="process-item"><span class="pnum">01</span><div><b>You share your skin profile</b><span class="ptext">Fifty thoughtful questions about your skin, sensitivities, routine, preferences and budget. Your progress is saved as you go.</span></div></li>
+        <li class="process-item"><span class="pnum">02</span><div><b>We study your answers personally</b><span class="ptext">Your answers, and any photographs you choose to share, are reviewed by hand — never scored by software.</span></div></li>
+        <li class="process-item"><span class="pnum">03</span><div><b>A hand-selected shortlist is prepared</b><span class="ptext">Korean products are chosen within your budget, with a written reason for every single one.</span></div></li>
+        <li class="process-item"><span class="pnum">04</span><div><b>You receive your private selection</b><span class="ptext">A private page with your reference number shows the routine, the products and why each was chosen.</span></div></li>
+        <li class="process-item"><span class="pnum">05</span><div><b>You choose and pay securely via PayPal</b><span class="ptext">Pick only the products you want. No card details are ever stored on this website — payment runs through a PayPal invoice.</span></div></li>
+        <li class="process-item"><span class="pnum">06</span><div><b>We buy in Korea and ship EMS</b><span class="ptext">Once payment is confirmed, your products are purchased in South Korea and shipped internationally with tracking.</span></div></li>
+      </ol>
+    </section>
+
+    <!-- SHIPPING & REGIONS -->
+    <section class="section" id="shipping">
+      <div class="sec-head">
+        <h2 class="sec-title">International Shipping &amp; Regions</h2>
+        <p class="sec-lead">Your personalized Korean skincare products are carefully selected and shipped from South Korea. International shipping costs depend on your destination and package weight. All shipping charges will be displayed before payment.</p>
+      </div>
+      <div class="card region-panel">
+        <div class="field">
+          <label for="regionSelect">Select your destination</label>
+          <select id="regionSelect" class="select" aria-label="Destination region"></select>
+        </div>
+        <div class="currency-line">
+          <span class="muted small">Displayed currency</span>
+          <span class="cur" id="homeCurrency">USD</span>
+          <span class="cur-toggle" id="homeCurToggle" role="group" aria-label="Display currency"></span>
+        </div>
+        <div class="ship-wrap">
+          <table class="ship-table" id="homeShipTable" aria-label="Estimated EMS shipping by packaged weight"></table>
+        </div>
+        <p class="ship-note" id="homeShipNote"></p>
+        <p class="ship-note">These are planning estimates, not guaranteed rates. We weigh your finished parcel and confirm the exact shipping cost with you before any payment is collected. Customs duties, import taxes and local handling fees may apply on arrival and are not included. Delivery times are confirmed with the carrier for your destination at dispatch.</p>
+        <div class="region-chips" aria-label="Supported regions">
+          <span class="region-chip">United States</span>
+          <span class="region-chip">Canada</span>
+          <span class="region-chip">Australia</span>
+          <span class="region-chip">India</span>
+          <span class="region-chip">Indonesia</span>
+          <span class="region-chip">Saudi Arabia</span>
+          <span class="region-chip">United Arab Emirates</span>
+          <span class="region-chip">Qatar</span>
+          <span class="region-chip">Europe · UK</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS (honest empty state) -->
+    <section class="section" id="notes">
+      <div class="sec-head">
+        <h2 class="sec-title">Client Notes</h2>
+      </div>
+      <div class="notes-empty">
+        <p>We share words only from real clients who have received their personal selection — exactly as they wrote them.</p>
+        <p>No client notes have been published yet. The first ones will appear here.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="sec-head">
+        <h2 class="sec-title">Frequently Asked Questions</h2>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" id="start">
+      <div class="cta-card">
+        <img class="cta-mascot" src="mascot.png" alt="Jeong" width="56" height="74" loading="lazy" decoding="async">
+        <h2>Start Your Skin Analysis</h2>
+        <p>50 questions · about 6–8 minutes · your progress is saved as you go, so you can finish whenever you like.</p>
+        <button type="button" class="btn block" data-goto="quiz">Find My Skincare</button>
+        <p class="mt12 small muted">Already submitted a profile? Open <button type="button" class="linkbtn" data-goto="selection">My Selection</button>.</p>
+      </div>
+    </section>
+
+    <!-- PRIVACY & DISCLAIMER -->
+    <section class="section" id="privacy">
+      <div class="legal">
+        <h2>Privacy &amp; Disclaimers</h2>
+        <p><strong>Cosmetic recommendations only.</strong> BESPOKE SKIN provides personalized cosmetic product selections. It does not provide medical diagnosis, treatment, or professional medical advice. Photographs cannot establish a medical diagnosis. Recommendations are based on the information you voluntarily provide, and individual results may vary.</p>
+        <p><strong>Your information.</strong> Your skin profile, contact details and optional photographs are used only to prepare and manage your personal selection. Your recommendation page is private and is never listed publicly. We never ask for card details on this website — payments are handled by PayPal.</p>
+        <details>
+          <summary>Read the full Privacy Policy</summary>
+          <div class="inner">
+            <h3>What we collect</h3>
+            <p>Your name, email address, country of residence, delivery details when you order, your questionnaire answers, your optional photographs, and your consent choices.</p>
+            <h3>How we use it</h3>
+            <ul>
+              <li>To personally prepare, write and manage your Korean skincare selection.</li>
+              <li>To contact you about your profile, your selection and your order.</li>
+              <li>To arrange shipping and customs paperwork for your parcel.</li>
+              <li>To send marketing updates only if you ticked the optional marketing consent.</li>
+            </ul>
+            <h3>Separate consent</h3>
+            <p>We ask for your consent separately for personal information (A), skin information and photographs (B), and the service disclaimer (C). Marketing consent (D) is optional and is never required to submit your profile.</p>
+            <h3>Photographs</h3>
+            <p>Photographs are optional. They are used only to help understand visible skin conditions and are never used for advertising or any unrelated purpose without separate consent.</p>
+            <h3>Storage, retention and deletion</h3>
+            <p>Your profile and selection are kept privately and only for as long as needed to provide the service. You may ask us to delete your personal data at any time, and we will remove your profile, photographs, selection and order records from our records.</p>
+            <h3>Sharing</h3>
+            <p>We share only what is necessary with PayPal to issue your invoice, and with Korea Post or the carrier to deliver your parcel. We never sell your information.</p>
+            <h3>Your rights</h3>
+            <p>You may ask to see, correct or delete your personal information, or withdraw marketing consent, by replying to any email we send you.</p>
+            <h3>International transfers</h3>
+            <p>Our service is operated from South Korea. Where required, we handle your data in line with applicable privacy requirements, including the GDPR for customers in Europe and the UK.</p>
+          </div>
+        </details>
+        <details>
+          <summary>International shipping &amp; customs notice</summary>
+          <div class="inner">
+            <p>Products are hand-selected and shipped from South Korea by Korea Post EMS. Shipping is charged separately by destination and final packaged weight, and is always shown before payment.</p>
+            <p>Customs duties, import taxes and local handling fees may apply depending on your destination country and are the responsibility of the recipient. We do not promise that every product can be imported into every country — we check product and destination rules before accepting an order, and we will tell you if an item cannot be shipped to you.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="fm">BESPOKE SKIN</div>
+      <div>Korean Beauty, Curated Just for You.</div>
+      <div>Seoul, South Korea · English</div>
+      <div>日本語 · 中文 · ไทย · 한국어 — coming soon</div>
+      <div>© 2026 BESPOKE SKIN. Prices in local currencies are indicative; PayPal invoices are issued in USD.</div>
+    </footer>
+
+  </section>
+
+  <!-- ============================ SKIN ANALYSIS ============================ -->
+  <section class="view" id="view-quiz" data-view="quiz" hidden>
+    <div id="quizRoot"></div>
+  </section>
+
+  <!-- ============================ MY SELECTION ============================ -->
+  <section class="view" id="view-selection" data-view="selection" hidden>
+    <div id="selectionRoot"></div>
+  </section>
+
+  <!-- ============================ ADMIN ============================ -->
+  <section class="view" id="view-admin" data-view="admin" hidden>
+    <div id="adminRoot"></div>
+  </section>
+
+</main>
+
+<!-- Floating consultation heart (sits right above the Admin tab); min-hearts appear when a reply is waiting -->
+<div class="chat-dock" id="chatDock" hidden>
+  <div class="chat-fab-pos">
+    <span class="chat-mini-hearts" id="chatMiniHearts" hidden aria-hidden="true">
+      <svg class="mh mh-med" viewBox="0 0 24 24" focusable="false">
+        <defs>
+          <radialGradient id="bsMhPink" cx="32%" cy="24%" r="84%">
+            <stop offset="0" stop-color="#FFD1E3"/>
+            <stop offset=".52" stop-color="#EB5C92"/>
+            <stop offset="1" stop-color="#BE2660"/>
+          </radialGradient>
+        </defs>
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#bsMhPink)"/>
+        <ellipse cx="7.7" cy="6.9" rx="2.5" ry="1.45" transform="rotate(-30 7.7 6.9)" fill="#FFFFFF" opacity=".8"/>
+        <path d="M4.3 9.6c.1-2.1 1.4-3.9 3.3-4.5" fill="none" stroke="#FFFFFF" stroke-width="1.05" stroke-linecap="round" opacity=".62"/>
+        <circle cx="11.2" cy="5.3" r=".75" fill="#FFFFFF" opacity=".85"/>
+      </svg>
+      <svg class="mh mh-small" viewBox="0 0 24 24" focusable="false">
+        <defs>
+          <radialGradient id="bsMhPeach" cx="32%" cy="24%" r="84%">
+            <stop offset="0" stop-color="#FFE3D4"/>
+            <stop offset=".52" stop-color="#FF7D92"/>
+            <stop offset="1" stop-color="#D14772"/>
+          </radialGradient>
+        </defs>
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#bsMhPeach)"/>
+        <ellipse cx="7.7" cy="6.9" rx="2.5" ry="1.45" transform="rotate(-30 7.7 6.9)" fill="#FFFFFF" opacity=".8"/>
+        <path d="M4.3 9.6c.1-2.1 1.4-3.9 3.3-4.5" fill="none" stroke="#FFFFFF" stroke-width="1.05" stroke-linecap="round" opacity=".62"/>
+      </svg>
+    </span>
+    <button type="button" class="chat-fab" id="chatFab" data-act="chat-open" aria-label="Personal consultation">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="bsChatHeartFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.98"/>
+            <stop offset=".65" stop-color="#FFF7FA" stop-opacity="0.94"/>
+            <stop offset="1" stop-color="#F7EBF0" stop-opacity="0.92"/>
+          </linearGradient>
+          <linearGradient id="bsChatHeartGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9E1A4E"/>
+            <stop offset=".55" stop-color="#BE3066"/>
+            <stop offset="1" stop-color="#D45282"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 21.1l-1.42-1.29C5.5 15.2 2.2 12.2 2.2 8.55 2.2 5.56 4.56 3.2 7.5 3.2c1.68 0 3.3.78 4.5 2.08C13.2 3.98 14.82 3.2 16.5 3.2c2.94 0 5.3 2.36 5.3 5.35 0 3.65-3.3 6.65-8.38 11.26L12 21.1z" fill="url(#bsChatHeartFill)" stroke="#FFFFFF" stroke-width="0.9" stroke-linejoin="round"/>
+        <ellipse cx="7.6" cy="6.9" rx="2.4" ry="1.1" transform="rotate(-26 7.6 6.9)" fill="#FFFFFF" opacity=".95"/>
+        <circle cx="8.3" cy="10.7" r="1.2" fill="url(#bsChatHeartGrad)"/>
+        <circle cx="12" cy="10.7" r="1.2" fill="url(#bsChatHeartGrad)"/>
+        <circle cx="15.7" cy="10.7" r="1.2" fill="url(#bsChatHeartGrad)"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Primary">
+  <div class="tabbar-inner">
+    <button type="button" class="tab active" data-goto="home" id="tab-home" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="tab" data-goto="quiz" id="tab-quiz">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9z"/><path d="M8.5 11h7M8.5 15h5"/></svg>
+      <span>Skin Analysis</span>
+    </button>
+    <button type="button" class="tab" data-goto="selection" id="tab-selection">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.8-6 3.8z"/><path d="M9 9h6"/></svg>
+      <span>My Selection</span>
+    </button>
+    <button type="button" class="tab" data-goto="admin" id="tab-admin">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span>Admin</span>
+      <span class="tab-badge" id="adminBadge" hidden></span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:20px;text-align:center">BESPOKE SKIN needs JavaScript to run this skin analysis and selection page.</p>
+</noscript>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="jeong.js"></script>
+<script src="selection.js"></script>
+<script src="chat.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
