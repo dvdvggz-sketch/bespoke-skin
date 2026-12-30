@@ -1,0 +1,2590 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>DOSHI</title>
+<style>
+  @font-face {
+    font-family: "DM Sans Var";
+    src: url("dm-sans-var.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Marcellus";
+    src: url("marcellus.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Gowun Batang Local";
+    src: url("gowun-batang.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Gowun Dodum Local";
+    src: url("gowun-dodum.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --tab-w: min(82vw, 344px);
+    --tab-h: calc(min(82vw, 344px) * 0.49);
+    --tab-r: 32px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0d0d10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .stage {
+    position: relative;
+    width: min(100vw, 430px);
+    height: 100%;
+    max-height: 932px;
+    padding: 0;
+    background: #ffffff;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  @media (min-width: 440px) {
+    .stage {
+      height: min(100dvh - 28px, 900px);
+      border-radius: 34px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  /* Locked subtle ink-wash clouds behind */
+  .clouds-fixed {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 430px;
+    opacity: 0.13;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 1;
+  }
+  .clouds-fixed img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Clean centered DOSHI wordmark near top when menu opens/closes gracefully */
+  .logo-fixed {
+    position: absolute;
+    left: 50%;
+    top: 12%;
+    transform: translate(-50%, -50%);
+    width: 86px;
+    padding: 6px;
+    opacity: 0.92;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 25;
+  }
+  .logo-fixed img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Subtle editorial menu index above stack when opened */
+  .menu-index {
+    position: absolute;
+    left: 50%;
+    top: 10.5%;
+    transform: translate(-50%, 6px);
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 11px;
+    z-index: 26;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .menu-index.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+  .menu-index-item {
+    border: none;
+    background: transparent;
+    padding: 2px 0;
+    font-family: "Marcellus", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c8c8cc;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.22s ease;
+  }
+  .menu-index-item.active {
+    color: #666666;
+  }
+
+  /* Single GPU-synced rigid group: Aura Tab + clipped card curtain ALWAYS move on the EXACT same matrix! */
+  .deck-group {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--tab-w);
+    height: var(--tab-h);
+    transform: translate(-50%, -50%);
+    transition: transform var(--close-dur, 1.1s) cubic-bezier(0.42, 0, 0.22, 1);
+    z-index: 15;
+    will-change: transform;
+  }
+  .deck-group.open {
+    transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .deck-group.dragging {
+    transition: none !important;
+  }
+
+  /* Fixed overflow-hidden curtain soldered strictly to the vertical center of Aura Tab */
+  .menu-layer {
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    bottom: 50%;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Pure GPU-transformed tall rounded cards (ZERO height animation -> ZERO lag/afterimage!) */
+  .menu-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: calc(var(--tab-w) * 0.955);
+    height: 620px;
+    border-radius: var(--tab-r);
+    transform: translate(-50%, 620px);
+    opacity: 0;
+    pointer-events: none;
+    cursor: grab;
+    border: none;
+    box-shadow:
+      inset 0 1.2px 0 rgba(255, 255, 255, 0.72),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.30),
+      inset 0 14px 26px -20px rgba(255, 255, 255, 0.48),
+      0 -6px 20px -14px rgba(0, 0, 0, 0.10);
+    transition:
+      transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+    touch-action: none;
+    will-change: transform, opacity;
+  }
+
+  /* Crisp prominent sandblasted grain texture matching IMG_8129 (finer micro-grain!) */
+  .grain-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-repeat: repeat;
+    background-size: 96px 96px;
+    z-index: 3;
+  }
+
+  .menu-pill .grain-overlay {
+    opacity: 0.58;
+    mix-blend-mode: soft-light;
+  }
+
+  .menu-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 6;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+      inset 0 16px 28px -20px rgba(255, 255, 255, 0.56),
+      inset 0 -10px 22px -18px rgba(0, 0, 0, 0.14);
+  }
+
+  .menu-layer:not(.open) .menu-pill {
+    transition: none !important;
+    opacity: 0 !important;
+  }
+
+  .menu-layer.dragging .menu-pill,
+  .aura-wrap.deck-dragging {
+    transition: none !important;
+    cursor: grabbing;
+  }
+
+  .menu-layer.open .menu-pill {
+    pointer-events: auto;
+  }
+
+  .menu-layer.open .menu-pill:active {
+    filter: brightness(0.97);
+  }
+
+  /* Image 1 & 2: Wide horizontal Aura Tab sitting directly on top of the curtain inside .deck-group */
+  .aura-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 20;
+    touch-action: none;
+  }
+
+  .aura-wrap:active {
+    filter: brightness(0.985);
+  }
+
+  .aura-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--tab-r);
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 12px 34px -18px rgba(80, 60, 120, 0.18);
+    transform: translateZ(0);
+  }
+
+  canvas#aura {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: blur(8px) saturate(1.12);
+    transform: scale(1.12);
+    pointer-events: none;
+  }
+
+  /* Sharp tactile grain layer directly over the Aura silk gradient (IMG_8129) */
+  .aura-frame .grain-overlay {
+    opacity: 0.62;
+    mix-blend-mode: soft-light;
+  }
+  .aura-frame .grain-overlay.grain-crisp {
+    opacity: 0.22;
+    mix-blend-mode: multiply;
+  }
+
+  /* Bottom tuner toggle chip */
+  .color-chip-btn {
+    position: absolute;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 28;
+    border: 1px solid rgba(26, 26, 34, 0.09);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: rgba(70, 66, 72, 0.86);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 7px 15px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .color-chip-btn.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Clean compact tuner sheet */
+  .shape-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .shape-btn {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: rgba(0, 0, 0, 0.03);
+    color: #555;
+    border-radius: 10px;
+    padding: 6px 2px;
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  .shape-btn.active {
+    background: #1f1f22;
+    color: #fff;
+    border-color: #1f1f22;
+  }
+  .shape-btn:active { transform: scale(0.95); }
+  /* --- CONFIDE Sanctuary Chat Design (05CE1D78 sketch + IMG_8145 frosted glass UI) --- */
+  #confideSheet {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    z-index: 55;
+    padding: calc(env(safe-area-inset-top, 12px) + 10px) 18px calc(env(safe-area-inset-bottom, 12px) + 12px);
+    box-sizing: border-box;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .cf-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cf-log, .cf-safety, .cf-form { position: relative; z-index: 2; }
+  .cf-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 4;
+  }
+  .cf-tune-btn {
+    border: 0.7px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: rgba(255, 255, 255, 0.94);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .cf-home-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.16s ease;
+  }
+  .cf-home-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 0.9px solid rgba(255, 255, 255, 0.62);
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.10));
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+      inset 0 1.2px 1.6px rgba(255, 255, 255, 0.78),
+      inset 0 -1.5px 4px rgba(255, 255, 255, 0.22),
+      0 4px 12px rgba(45, 72, 26, 0.08);
+    opacity: var(--cf-home-glass-op, 0.94);
+    pointer-events: none;
+  }
+  .cf-home-btn:active { transform: scale(0.92); }
+  .cf-home-btn svg {
+    position: relative;
+    z-index: 2;
+    width: 16px;
+    height: 16px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    opacity: 0.85;
+    filter: drop-shadow(0 1px 1px rgba(40, 62, 22, 0.14));
+  }
+  .cf-header-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 2px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+  }
+  /* Plump 3D frosted translucent jelly crescent moon (Luna — IMG_8153 inspired, live 2-color gradient!) */
+  .cf-orb {
+    width: var(--cf-orb-size, 78px);
+    height: var(--cf-orb-size, 78px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    transition: width 0.08s linear, height 0.08s linear;
+    filter: drop-shadow(0 10px 18px rgba(45, 72, 32, 0.16));
+  }
+  .cf-orb svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .cf-pulse-canvas {
+    width: 40%;
+    height: 52px;
+    display: block;
+    margin: var(--cf-pulse-y, 10px) auto 0;
+    transition: margin-top 0.06s linear;
+  }
+  .cf-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 2px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,1) 100%);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,1) 100%);
+  }
+  .cf-bubble {
+    position: relative;
+    flex-shrink: 0;
+    max-width: 78%;
+    padding: 13px 16px;
+    border-radius: 22px;
+    font-size: 13.5px;
+    line-height: 1.56;
+    font-family: var(--cf-font, "Pretendard", -apple-system, sans-serif);
+    color: #2f3825;
+    overflow: hidden;
+    border: 0.9px solid var(--cf-border-col, rgba(255, 255, 255, 0.42));
+    box-shadow: var(--cf-shadow, none);
+    backdrop-filter: var(--cf-backdrop, blur(8px));
+    -webkit-backdrop-filter: var(--cf-backdrop, blur(8px));
+  }
+  .cf-log > .cf-bubble:first-child {
+    margin-top: auto;
+  }
+  #confideSheet.cf-zero .cf-bubble,
+  #confideSheet.cf-zero .cf-form {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #confideSheet.cf-zero .cf-bubble::before,
+  #confideSheet.cf-zero .cf-bubble::after,
+  #confideSheet.cf-zero .cf-form::before,
+  #confideSheet.cf-zero .cf-form::after {
+    display: none !important;
+    opacity: 0 !important;
+  }
+  .cf-bubble::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cf-bg, rgba(255, 255, 255, var(--cf-bubble-op, 0.36)));
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cf-bubble::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--grain-url);
+    background-size: 96px 96px;
+    opacity: var(--cf-grain-op, 0.22);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cf-bubble > span {
+    position: relative;
+    z-index: 2;
+  }
+  .cf-bubble.ai {
+    align-self: flex-start;
+    --cf-bg: rgba(255, 255, 255, var(--cf-bubble-op, 0.36));
+    border-bottom-left-radius: 10px;
+  }
+  .cf-bubble.me {
+    align-self: flex-end;
+    --cf-bg: rgba(188, 206, 158, var(--cf-bubble-op, 0.36));
+    border-bottom-right-radius: 10px;
+  }
+  .cf-safety {
+    font-size: 10px;
+    color: #9ba096;
+    text-align: center;
+    margin-bottom: 7px;
+    flex-shrink: 0;
+  }
+  /* Frosted glass input pill + customizable less-transparent Send button */
+  .cf-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 7px 7px 14px;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 0.9px solid var(--cf-border-col, rgba(255, 255, 255, 0.44));
+    box-shadow: var(--cf-shadow, none);
+    backdrop-filter: var(--cf-backdrop, blur(8px));
+    -webkit-backdrop-filter: var(--cf-backdrop, blur(8px));
+    flex-shrink: 0;
+  }
+  .cf-form::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, var(--cf-bubble-op, 0.36));
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cf-form::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--grain-url);
+    background-size: 96px 96px;
+    opacity: var(--cf-grain-op, 0.22);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cf-input {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-family: var(--cf-font, "Pretendard", -apple-system, sans-serif);
+    color: #2c3522;
+    outline: none;
+  }
+  .cf-input::placeholder { color: rgba(48, 60, 36, 0.45); }
+  .cf-send {
+    position: relative;
+    z-index: 2;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 20px;
+    border: 0.8px solid rgba(255, 255, 255, 0.50);
+    background: rgba(var(--cf-send-r, 142), var(--cf-send-g, 168), var(--cf-send-b, 109), var(--cf-send-op, 0.82));
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38);
+    flex-shrink: 0;
+  }
+  .cf-send:active { transform: scale(0.95); }
+  .cf-tuner {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: calc(env(safe-area-inset-top, 12px) + 50px);
+    bottom: auto;
+    max-height: 44vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+    z-index: 12;
+    display: none;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .cf-tuner > * { flex-shrink: 0; }
+  .cf-tuner.open { display: flex; }
+  .cf-tuner-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f1f22;
+  }
+  .cf-tuner-close {
+    border: none;
+    background: #f2f2f4;
+    color: #444;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .cf-trow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: #555;
+  }
+  .cf-trow > span:first-child { width: 76px; flex-shrink: 0; }
+  .cf-trow input[type="range"] { flex: 1; accent-color: #6b844e; }
+  .cf-trow .cf-val { width: 38px; text-align: right; font-variant-numeric: tabular-nums; color: #222; }
+  .toolbar {
+    position: absolute;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    z-index: 32;
+    width: min(92vw, 376px);
+    max-height: 58dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px 14px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(26, 26, 34, 0.08);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toolbar.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Top-right DOSHI brand logo (5 exact-baseline PNG letters, draggable, resizable & live letter-spacing!) */
+  .brand-logo {
+    position: absolute;
+    left: 84%;
+    top: 7%;
+    display: inline-flex;
+    align-items: center;
+    gap: 2.3px;
+    transform: translate(-50%, -50%);
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px dashed transparent;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    z-index: 25;
+  }
+  .brand-logo img {
+    height: 22px;
+    width: auto;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .brand-logo.selected {
+    border-color: rgba(125, 107, 230, 0.55);
+    cursor: grabbing;
+  }
+
+  /* Crisp full-opacity tab label interleaved INSIDE .menu-layer at the EXACT SAME z-index as its own pill!
+     Clipped strictly to its visible exposed height (info.step) so occluded pixels NEVER bleed through translucent glass! */
+  .tab-label {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: calc(var(--tab-w) * 0.955);
+    height: 620px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding-right: 20px;
+    transform: translate(-50%, 620px);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity, clip-path;
+    transition:
+      transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+      clip-path 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.55s ease;
+  }
+  .tab-label-txt {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-family: "DM Sans Var", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    font-variation-settings: "wght" 500, "opsz" 14;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .menu-layer.dragging .tab-label {
+    transition: none;
+  }
+  .menu-layer:not(.open) .tab-label {
+    transition: none !important;
+    opacity: 0 !important;
+  }
+
+  /* IMG_8145-inspired translucent glass 三 button:
+     Glass circle lives on ::before so its opacity scales independently while the 三 icon stays 100% crisp! */
+  .sound-btn {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    z-index: 8;
+    transition: transform 0.16s ease;
+  }
+  .sound-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 0.9px solid rgba(255, 255, 255, 0.62);
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.10));
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+      inset 0 1.2px 1.6px rgba(255, 255, 255, 0.78),
+      inset 0 -1.5px 4px rgba(255, 255, 255, 0.22),
+      0 4px 12px rgba(45, 72, 26, 0.08);
+    opacity: var(--btn-glass-op, 1);
+    pointer-events: none;
+  }
+  .sound-btn:active { transform: scale(0.92); }
+  .sound-btn svg {
+    position: relative;
+    z-index: 2;
+    width: 15px;
+    height: 15px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    opacity: 0.85;
+    filter: drop-shadow(0 1px 1px rgba(40, 62, 22, 0.14));
+  }
+
+  .tb-sec-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(96, 94, 102, 0.85);
+    letter-spacing: 0.03em;
+    margin-bottom: -4px;
+  }
+
+  .color-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 4px;
+    width: 100%;
+  }
+
+  .color-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: 1 0 22%;
+  }
+
+  .color-item input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    box-shadow: 0 0 0 1px rgba(26, 26, 34, 0.14);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .color-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .color-item input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+  .color-item span {
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(102, 102, 102, 0.68);
+  }
+
+  .tb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .tb-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(96, 94, 102, 0.85);
+    white-space: nowrap;
+    min-width: 50px;
+  }
+  .tb-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(120, 100, 220, 0.2), rgba(220, 120, 190, 0.55));
+    outline: none;
+    min-height: 24px;
+    background-clip: content-box;
+    padding: 10px 0;
+    cursor: pointer;
+  }
+  .tb-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #7d6be6;
+    box-shadow: 0 2px 6px rgba(125, 107, 230, 0.28);
+  }
+  .tb-num-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(125, 107, 230, 0.25);
+    border-radius: 8px;
+    padding: 2px 5px;
+  }
+  .tb-num {
+    width: 34px;
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    color: #5c4bc4;
+    text-align: right;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .tb-num::-webkit-outer-spin-button,
+  .tb-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .tb-unit { font-size: 10px; font-weight: 600; color: rgba(92, 75, 196, 0.72); }
+
+  .tb-btns {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tb-btn {
+    border: none;
+    background: rgba(26, 26, 34, 0.06);
+    color: rgba(66, 66, 72, 0.86);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+<script>
+(function(){
+  var seed = {"doshi_v2_aura_cfg": {"speed": 7, "grain": 0.05, "closeDur": 0.6, "mode": 1, "colors": ["#8caa64", "#bed26e", "#ffffbe", "#ebf0a0", "#96b464", "#96aa64", "#bed778", "#e6f082"]}, "doshi_v2_tabs_cfg": {"opacity": 0.2, "grain": 0.25, "textColor": "#ffffff", "textOpacity": 0.8, "textWeight": 750, "openDrop": 125, "colors": ["#46821e", "#5a961e", "#6e9619", "#829b14", "#8c9614", "#969614"]}, "doshi_v2_logo_cfg": {"x": 85.4018691588785, "y": 6.796002877094171, "w": 65, "gap": 5.6}, "doshi_v2_btn_cfg": {"glassOpacity": 0.58}, "doshi_confide_ui_cfg": {"orbSize": 74, "orbC1": "#d7be1e", "orbC2": "#cdb423", "orbGlow": 55, "bubbleOp": 20, "grainOp": 0, "sendOp": 35, "sendColor": "#8ca50e", "chatFont": "Pretendard", "bgSpeed": 6, "bgMode": 1, "bgColors": ["#8caa64", "#bed26e", "#ffffbe", "#ebf0a0", "#96b464", "#96aa64", "#bed778", "#e6f082"], "pulseColor": "#ebf7be", "pulseY": 15, "pulseSpeed": 1, "homeBtnOp": 70}};
+  try {
+    for (var k in seed) {
+      if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(seed[k]));
+    }
+  } catch(e) {}
+})();
+</script>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="brand-logo" id="brandLogo" role="img" aria-label="DOSHI">
+      <img src="doshi-D.png" alt="D" draggable="false" />
+      <img src="doshi-O.png" alt="O" draggable="false" />
+      <img src="doshi-S.png" alt="S" draggable="false" />
+      <img src="doshi-H.png" alt="H" draggable="false" />
+      <img src="doshi-I.png" alt="I" draggable="false" />
+    </div>
+
+    <div class="deck-group" id="deckGroup">
+      <div class="menu-layer" id="menuLayer" aria-hidden="true">
+        <div class="menu-pill" data-idx="0" role="button" aria-label="MY PAGE"><div class="grain-overlay"></div></div>
+        <div class="tab-label" data-idx="0"><span class="tab-label-txt">MY PAGE</span></div>
+        <div class="menu-pill" data-idx="1" role="button" aria-label="DEAR MEMORIES"><div class="grain-overlay"></div></div>
+        <div class="tab-label" data-idx="1"><span class="tab-label-txt">DEAR MEMORIES</span></div>
+        <div class="menu-pill" data-idx="2" role="button" aria-label="MOMENTS"><div class="grain-overlay"></div></div>
+        <div class="tab-label" data-idx="2"><span class="tab-label-txt">MOMENTS</span></div>
+        <div class="menu-pill" data-idx="3" role="button" aria-label="BREATHE"><div class="grain-overlay"></div></div>
+        <div class="tab-label" data-idx="3"><span class="tab-label-txt">BREATHE</span></div>
+        <div class="menu-pill" data-idx="4" role="button" aria-label="DIARY"><div class="grain-overlay"></div></div>
+        <div class="tab-label" data-idx="4"><span class="tab-label-txt">DIARY</span></div>
+        <div class="menu-pill" data-idx="5" role="button" aria-label="CONFIDE"><div class="grain-overlay"></div></div>
+        <div class="tab-label" data-idx="5"><span class="tab-label-txt">CONFIDE</span></div>
+      </div>
+
+      <div class="aura-wrap" id="auraToggle" role="button" tabindex="0" aria-label="아우라 탭 메뉴 펼치기">
+        <div class="aura-frame">
+          <canvas id="aura"></canvas>
+          <div class="grain-overlay"></div>
+          <div class="grain-overlay grain-crisp"></div>
+          <button class="sound-btn" id="menuIconBtn" type="button" aria-label="메뉴 펼치기/닫기">
+            <svg viewBox="0 0 18 18"><line x1="3" y1="5" x2="15" y2="5"/><line x1="3" y1="9" x2="15" y2="9"/><line x1="3" y1="13" x2="15" y2="13"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button class="color-chip-btn" id="colorChipBtn" type="button">아우라 · 탭 조절</button>
+
+    <div id="confideSheet">
+      <canvas class="cf-bg-canvas" id="cfBgCanvas"></canvas>
+      <div class="cf-topbar">
+        <button class="cf-home-btn" id="confideCloseBtn" type="button" aria-label="홈으로 이동">
+          <svg viewBox="0 0 24 24" fill="none"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+      <div class="cf-header-center">
+        <div class="cf-orb" id="cfOrb" aria-label="Luna 젤리 오브제">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lunaGrad" x1="18%" y1="10%" x2="84%" y2="92%">
+                <stop id="lunaStop1" offset="0%" stop-color="#c9f7dc" />
+                <stop id="lunaStop2" offset="100%" stop-color="#489e68" />
+              </linearGradient>
+              <radialGradient id="lunaCore" cx="34%" cy="28%" r="58%">
+                <stop id="lunaCoreS1" offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+                <stop id="lunaCoreS2" offset="52%" stop-color="#ffffff" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+              </radialGradient>
+              <radialGradient id="lunaRim" cx="72%" cy="76%" r="58%">
+                <stop offset="0%" stop-color="#143d23" stop-opacity="0.08" />
+                <stop offset="65%" stop-color="#143d23" stop-opacity="0.015" />
+                <stop offset="100%" stop-color="#143d23" stop-opacity="0.0" />
+              </radialGradient>
+              <clipPath id="lunaClip">
+                <path d="M 68 18 C 37 16 14 40 16 70 C 18 98 43 114 70 109 C 87 106 101 94 105 81 C 107 74 99 69 93 74 C 84 82 69 84 57 76 C 44 67 42 47 54 35 C 61 28 70 28 74 26 C 79 23 76 18.5 68 18 Z" />
+              </clipPath>
+              <filter id="lunaFrost" x="-12%" y="-12%" width="124%" height="124%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="blur"/>
+                <feOffset in="blur" dx="2.6" dy="3.4" result="off"/>
+                <feComposite in="SourceAlpha" in2="off" operator="out" result="innerMask"/>
+                <feFlood id="lunaTopFlood" flood-color="#ffffff" flood-opacity="0.30"/>
+                <feComposite in2="innerMask" operator="in" result="topRim"/>
+                <feOffset in="blur" dx="-3.0" dy="-4.0" result="offDark"/>
+                <feComposite in="SourceAlpha" in2="offDark" operator="out" result="darkMask"/>
+                <feFlood flood-color="#0f2818" flood-opacity="0.05"/>
+                <feComposite in2="darkMask" operator="in" result="botShade"/>
+                <feMerge>
+                  <feMergeNode in="SourceGraphic"/>
+                  <feMergeNode in="topRim"/>
+                  <feMergeNode in="botShade"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <!-- Chubby plump 3D frosted jelly crescent moon matching IMG_8153 rounded fullness & rich true color! -->
+            <g filter="url(#lunaFrost)">
+              <path d="M 68 18 C 37 16 14 40 16 70 C 18 98 43 114 70 109 C 87 106 101 94 105 81 C 107 74 99 69 93 74 C 84 82 69 84 57 76 C 44 67 42 47 54 35 C 61 28 70 28 74 26 C 79 23 76 18.5 68 18 Z"
+                    fill="url(#lunaGrad)" />
+              <path d="M 68 18 C 37 16 14 40 16 70 C 18 98 43 114 70 109 C 87 106 101 94 105 81 C 107 74 99 69 93 74 C 84 82 69 84 57 76 C 44 67 42 47 54 35 C 61 28 70 28 74 26 C 79 23 76 18.5 68 18 Z"
+                    fill="url(#lunaCore)" />
+              <path d="M 68 18 C 37 16 14 40 16 70 C 18 98 43 114 70 109 C 87 106 101 94 105 81 C 107 74 99 69 93 74 C 84 82 69 84 57 76 C 44 67 42 47 54 35 C 61 28 70 28 74 26 C 79 23 76 18.5 68 18 Z"
+                    fill="url(#lunaRim)" />
+            </g>
+          </svg>
+        </div>
+        <canvas class="cf-pulse-canvas" id="cfPulseCanvas"></canvas>
+      </div>
+      <div class="cf-log" id="confideLog">
+        <div class="cf-bubble ai"><span>안녕하세요. 저는 도시의 달, LUNA입니다. 🌙<br />당신의 이야기를 들려주세요.</span></div>
+      </div>
+      <div class="cf-safety">정말 힘드실 때는 109(24시간)·112·119에 편하게 도움을 청하셔도 돼요.</div>
+      <form class="cf-form" id="confideForm">
+        <input class="cf-input" id="confideInput" type="text" placeholder="여기에 편하게 적어 보세요" autocomplete="off" />
+        <button class="cf-send" type="submit">보내기</button>
+      </form>
+    </div>
+
+    <div id="adminModal" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,0.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:60;">
+      <div style="width:min(80vw,280px);background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:20px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.12);text-align:center;">
+        <div id="adminModalTitle" style="font-size:14px;font-weight:600;color:#1f1f22;margin-bottom:6px;">관리자 로그인</div>
+        <div id="adminModalDesc" style="font-size:11.5px;color:#6b6b70;margin-bottom:14px;">설정하신 PIN 번호를 입력해 주세요.</div>
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN (4자리 이상)" style="width:100%;height:40px;border-radius:12px;border:1px solid rgba(0,0,0,0.15);padding:0 12px;font-size:15px;text-align:center;letter-spacing:0.25em;outline:none;margin-bottom:10px;box-sizing:border-box;" />
+        <div id="adminPinErr" style="font-size:11px;color:#d9485f;min-height:14px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button id="adminCancelBtn" type="button" style="flex:1;height:38px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);background:#f4f4f6;color:#444;font-size:12.5px;cursor:pointer;">취소</button>
+          <button id="adminConfirmBtn" type="button" style="flex:1;height:38px;border-radius:12px;border:none;background:#1f1f22;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar" id="colorToolbar" role="group" aria-label="아우라 및 탭 조절">
+      <div class="tb-sec-title" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>아우라 그라데이션 컬러 (8색)</span>
+        <button id="adminPinBtn" type="button" style="border:1px solid rgba(0,0,0,0.14);background:rgba(0,0,0,0.04);color:#444;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:500;cursor:pointer;">관리자 PIN 잠금</button>
+      </div>
+      <div class="color-row" id="auraColorRow"></div>
+      <div class="tb-sec-title">파형 스타일 (10종)</div>
+      <div class="shape-grid" id="shapeGrid"></div>
+      <div class="tb-row">
+        <span class="tb-name">모션 속도</span>
+        <input id="speedSlider" class="tb-slider" type="range" min="0" max="8" step="0.05" value="1.0" aria-label="아우라 모션 속도" />
+        <label class="tb-num-wrap"><input id="speedNum" class="tb-num" type="number" min="0" max="15" step="0.1" value="1.0" aria-label="모션 속도 숫자" /><span class="tb-unit">x</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">질감 세기</span>
+        <input id="grainSlider" class="tb-slider" type="range" min="0" max="1" step="0.01" value="0.62" aria-label="아우라 질감 투명도" />
+        <label class="tb-num-wrap"><input id="grainNum" class="tb-num" type="number" min="0" max="100" step="1" value="62" aria-label="질감 투명도 숫자" /><span class="tb-unit">%</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">닫힘 속도</span>
+        <input id="closeDurSlider" class="tb-slider" type="range" min="0.2" max="3.5" step="0.05" value="1.10" aria-label="아우라 탭 올라오는 속도" />
+        <label class="tb-num-wrap"><input id="closeDurNum" class="tb-num" type="number" min="0.1" max="5.0" step="0.05" value="1.10" aria-label="닫힘 속도 숫자" /><span class="tb-unit">초</span></label>
+      </div>
+      <div class="tb-sec-title">탭 1~6번 컬러</div>
+      <div class="color-row" id="tabColorRow"></div>
+      <div class="tb-row">
+        <span class="tb-name">탭 투명도</span>
+        <input id="tabOpSlider" class="tb-slider" type="range" min="0" max="1" step="0.01" value="0.72" aria-label="탭 투명도" />
+        <label class="tb-num-wrap"><input id="tabOpNum" class="tb-num" type="number" min="0" max="100" step="1" value="72" aria-label="탭 투명도 숫자" /><span class="tb-unit">%</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">탭 질감</span>
+        <input id="tabGrainSlider" class="tb-slider" type="range" min="0" max="1" step="0.01" value="0.58" aria-label="탭 질감 투명도" />
+        <label class="tb-num-wrap"><input id="tabGrainNum" class="tb-num" type="number" min="0" max="100" step="1" value="58" aria-label="탭 질감 투명도 숫자" /><span class="tb-unit">%</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">글자 색</span>
+        <input id="tabTextColor" type="color" value="#ffffff" aria-label="탭 텍스트 색" style="width:36px;height:26px;padding:0;border:none;background:none;cursor:pointer;" />
+        <span class="tb-name" style="min-width:34px;margin-left:4px;">투명</span>
+        <input id="tabTextOpSlider" class="tb-slider" type="range" min="0" max="1" step="0.01" value="0.92" aria-label="탭 텍스트 투명도" />
+        <label class="tb-num-wrap"><input id="tabTextOpNum" class="tb-num" type="number" min="0" max="100" step="1" value="92" aria-label="탭 텍스트 투명도 숫자" /><span class="tb-unit">%</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">글자 두께</span>
+        <input id="tabTextWeightSlider" class="tb-slider" type="range" min="100" max="900" step="10" value="500" aria-label="탭 텍스트 두께" />
+        <label class="tb-num-wrap"><input id="tabTextWeightNum" class="tb-num" type="number" min="100" max="900" step="10" value="500" aria-label="탭 텍스트 두께 숫자" /></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">로고 크기</span>
+        <input id="logoSizeSlider" class="tb-slider" type="range" min="40" max="200" step="1" value="78" aria-label="DOSHI 로고 크기" />
+        <label class="tb-num-wrap"><input id="logoSizeNum" class="tb-num" type="number" min="30" max="260" step="1" value="78" aria-label="로고 크기 숫자" /><span class="tb-unit">px</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">로고 자간</span>
+        <input id="logoGapSlider" class="tb-slider" type="range" min="0" max="16" step="0.2" value="2.3" aria-label="DOSHI 로고 글자 간격" />
+        <label class="tb-num-wrap"><input id="logoGapNum" class="tb-num" type="number" min="-2" max="24" step="0.2" value="2.3" aria-label="로고 자간 숫자" /><span class="tb-unit">px</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">버튼 유리</span>
+        <input id="btnGlassOpSlider" class="tb-slider" type="range" min="0" max="1" step="0.01" value="1" aria-label="메뉴 버튼 유리 투명도" />
+        <label class="tb-num-wrap"><input id="btnGlassOpNum" class="tb-num" type="number" min="0" max="100" step="1" value="100" aria-label="메뉴 버튼 유리 투명도 숫자" /><span class="tb-unit">%</span></label>
+      </div>
+      <div class="tb-row">
+        <span class="tb-name">펼침 높이</span>
+        <input id="openDropSlider" class="tb-slider" type="range" min="60" max="300" step="1" value="196" aria-label="펼쳤을 때 전체 탭 높이" />
+        <label class="tb-num-wrap"><input id="openDropNum" class="tb-num" type="number" min="20" max="360" step="1" value="196" aria-label="펼침 높이 숫자" /><span class="tb-unit">px</span></label>
+      </div>
+      <div class="tb-btns">
+        <button class="tb-btn" id="closeColorBtn" type="button">닫기</button>
+      </div>
+    </div>
+  </main>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('aura');
+  const ctx = canvas.getContext('2d');
+  const auraToggle = document.getElementById('auraToggle');
+  const deckGroup = document.getElementById('deckGroup');
+  const menuLayer = document.getElementById('menuLayer');
+  const menuPills = Array.from(document.querySelectorAll('.menu-pill'));
+  const tabLabels = Array.from(document.querySelectorAll('.tab-label'));
+  const colorChipBtn = document.getElementById('colorChipBtn');
+  const colorToolbar = document.getElementById('colorToolbar');
+  const closeColorBtn = document.getElementById('closeColorBtn');
+  const auraColorRow = document.getElementById('auraColorRow');
+  const tabColorRow = document.getElementById('tabColorRow');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedNum = document.getElementById('speedNum');
+  const grainSlider = document.getElementById('grainSlider');
+  const grainNum = document.getElementById('grainNum');
+  const closeDurSlider = document.getElementById('closeDurSlider');
+  const closeDurNum = document.getElementById('closeDurNum');
+  const auraGrainSoft = document.querySelector('.aura-frame .grain-overlay:not(.grain-crisp)');
+  const auraGrainCrisp = document.querySelector('.aura-frame .grain-overlay.grain-crisp');
+  const tabOpSlider = document.getElementById('tabOpSlider');
+  const tabOpNum = document.getElementById('tabOpNum');
+  const tabGrainSlider = document.getElementById('tabGrainSlider');
+  const tabGrainNum = document.getElementById('tabGrainNum');
+  const tabGrainOverlays = Array.from(document.querySelectorAll('.menu-pill .grain-overlay'));
+  const tabTextColor = document.getElementById('tabTextColor');
+  const tabTextOpSlider = document.getElementById('tabTextOpSlider');
+  const tabTextOpNum = document.getElementById('tabTextOpNum');
+  const tabTextWeightSlider = document.getElementById('tabTextWeightSlider');
+  const tabTextWeightNum = document.getElementById('tabTextWeightNum');
+  const brandLogo = document.getElementById('brandLogo');
+  const brandLogoImgs = Array.from(brandLogo.querySelectorAll('img'));
+  const logoSizeSlider = document.getElementById('logoSizeSlider');
+  const logoSizeNum = document.getElementById('logoSizeNum');
+  const logoGapSlider = document.getElementById('logoGapSlider');
+  const logoGapNum = document.getElementById('logoGapNum');
+
+  // State flags declared BEFORE any UI sync calls renderMenu()!
+  let menuOpen = false;
+  let tunerOpen = false;
+  let focusPos = 0; // 0 = card 1 spotlight wide open ... 5 = card 6 wide open
+  let deckDragging = false;
+  let auraSwipeMode = false;
+  let auraSwipeOffsetY = 0;
+  let auraSwipeWasOpen = false;
+  let auraSwipeLastY = 0;
+  let auraSwipeLastTime = 0;
+  let auraSwipeVelPx = 0;
+  // Restrained luxury spring physics (active ONLY after releasing a drag!)
+  let springAnimating = false;
+  let springRaf = null;
+  let springLastNow = 0;
+  let cardPos = [0, 0, 0, 0, 0, 0];
+  let cardVel = [0, 0, 0, 0, 0, 0];
+  let lastDragY = 0;
+  let lastDragTime = 0;
+  let releaseVel = 0;
+
+  // --- Generate crisp high-definition finer tactile grain PNG once (IMG_8129 micro-sandblasted stipple!) ---
+  (function buildGrainTexture() {
+    const GS = 256;
+    const gc = document.createElement('canvas');
+    gc.width = GS;
+    gc.height = GS;
+    const gctx = gc.getContext('2d');
+    const id = gctx.createImageData(GS, GS);
+    const d = id.data;
+    // Balanced crisp monochrome film/sandblasted stipple so color ALWAYS shows tactile texture!
+    let seed = 133791;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+    for (let i = 0; i < GS * GS; i++) {
+      const r1 = rand();
+      const r2 = rand();
+      const val = Math.round(((r1 + r2) * 0.5) * 255);
+      const off = i * 4;
+      d[off] = val;
+      d[off + 1] = val;
+      d[off + 2] = val;
+      d[off + 3] = 255;
+    }
+    gctx.putImageData(id, 0, 0);
+    const dataUrl = gc.toDataURL('image/png');
+    document.querySelectorAll('.grain-overlay').forEach((el) => {
+      el.style.backgroundImage = `url(${dataUrl})`;
+    });
+  })();
+
+  function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '');
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
+  }
+  function rgba(rgb, a) {
+    return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+  }
+
+  // --- Saved Aura Wave Config (8 colors: seamlessly migrates any saved 6-color combo!) ---
+  const AURA_V2_KEY = 'doshi_v2_aura_cfg';
+  function lerpHex(h1, h2) {
+    const a = hexToRgb(h1), b = hexToRgb(h2);
+    const m = [0, 1, 2].map((i) => Math.round((a[i] + b[i]) * 0.5));
+    return '#' + m.map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  let auraCfg = {
+    speed: 1.0,
+    grain: 0.62,
+    closeDur: 0.92,
+    mode: 0,
+    colors: ['#ffffff', '#efe6ff', '#d5baff', '#a87bff', '#7f83f2', '#5b8cff', '#d97fb8', '#ffccd9']
+  };
+  try {
+    const sa = localStorage.getItem(AURA_V2_KEY);
+    if (sa) {
+      const pa = JSON.parse(sa);
+      if (pa && typeof pa.speed === 'number') auraCfg.speed = pa.speed;
+      if (pa && typeof pa.grain === 'number') auraCfg.grain = pa.grain;
+      if (pa && typeof pa.closeDur === 'number') auraCfg.closeDur = pa.closeDur;
+      if (pa && typeof pa.mode === 'number') auraCfg.mode = Math.max(0, Math.min(9, Math.round(pa.mode)));
+      if (pa && Array.isArray(pa.colors)) {
+        if (pa.colors.length === 8) {
+          auraCfg.colors = pa.colors;
+        } else if (pa.colors.length === 6) {
+          const old = pa.colors;
+          auraCfg.colors = [
+            old[0],
+            old[1],
+            lerpHex(old[1], old[2]),
+            old[2],
+            old[3],
+            lerpHex(old[3], old[4]),
+            old[4],
+            old[5]
+          ];
+        }
+      }
+    }
+  } catch (_) {}
+  let auraRGBs = auraCfg.colors.map(hexToRgb);
+
+  function saveAuraCfg() {
+    try { localStorage.setItem(AURA_V2_KEY, JSON.stringify(auraCfg)); } catch (_) {}
+  }
+
+  const auraLabels = ['바탕', '물결1', '물결2', '물결3', '물결4', '물결5', '물결6', '윤슬'];
+  auraCfg.colors.forEach((hex, i) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'color-item';
+    lbl.innerHTML = `<input type="color" value="${hex}" aria-label="아우라 ${auraLabels[i]}" /><span>${auraLabels[i]}</span>`;
+    const inp = lbl.querySelector('input');
+    inp.addEventListener('input', (e) => {
+      auraCfg.colors[i] = e.target.value;
+      auraRGBs = auraCfg.colors.map(hexToRgb);
+    });
+    inp.addEventListener('change', (e) => {
+      auraCfg.colors[i] = e.target.value;
+      auraRGBs = auraCfg.colors.map(hexToRgb);
+      saveAuraCfg();
+    });
+    auraColorRow.appendChild(lbl);
+  });
+
+  function setSpeed(v, save) {
+    const n = Math.max(0, Math.min(15, Number(v)));
+    if (Number.isNaN(n)) return;
+    auraCfg.speed = Math.round(n * 20) / 20;
+    speedSlider.value = String(Math.min(8, auraCfg.speed));
+    speedNum.value = auraCfg.speed.toFixed(2);
+    if (save) saveAuraCfg();
+  }
+  speedSlider.addEventListener('input', (e) => setSpeed(e.target.value, false));
+  speedSlider.addEventListener('change', (e) => setSpeed(e.target.value, true));
+  speedNum.addEventListener('input', (e) => { if (e.target.value !== '') setSpeed(e.target.value, false); });
+  speedNum.addEventListener('change', (e) => setSpeed(e.target.value, true));
+  setSpeed(auraCfg.speed, false);
+
+  function setGrainPct(pct, save) {
+    const c = Math.max(0, Math.min(100, Math.round(Number(pct))));
+    if (Number.isNaN(c)) return;
+    auraCfg.grain = c / 100;
+    grainSlider.value = auraCfg.grain.toFixed(2);
+    grainNum.value = String(c);
+    if (auraGrainSoft) auraGrainSoft.style.opacity = String(auraCfg.grain);
+    if (auraGrainCrisp) auraGrainCrisp.style.opacity = String((auraCfg.grain * 0.36).toFixed(3));
+    if (save) saveAuraCfg();
+  }
+  grainSlider.addEventListener('input', (e) => setGrainPct(Number(e.target.value) * 100, false));
+  grainSlider.addEventListener('change', (e) => setGrainPct(Number(e.target.value) * 100, true));
+  grainNum.addEventListener('input', (e) => { if (e.target.value !== '') setGrainPct(e.target.value, false); });
+  grainNum.addEventListener('change', (e) => setGrainPct(e.target.value, true));
+  setGrainPct(auraCfg.grain * 100, false);
+
+  function setCloseDur(v, save) {
+    const n = Math.max(0.1, Math.min(5.0, Number(v)));
+    if (Number.isNaN(n)) return;
+    auraCfg.closeDur = Math.round(n * 20) / 20;
+    closeDurSlider.value = String(Math.min(3.5, auraCfg.closeDur));
+    closeDurNum.value = auraCfg.closeDur.toFixed(2);
+    deckGroup.style.setProperty('--close-dur', `${auraCfg.closeDur.toFixed(2)}s`);
+    if (save) saveAuraCfg();
+  }
+  closeDurSlider.addEventListener('input', (e) => setCloseDur(e.target.value, false));
+  closeDurSlider.addEventListener('change', (e) => setCloseDur(e.target.value, true));
+  closeDurNum.addEventListener('input', (e) => { if (e.target.value !== '') setCloseDur(e.target.value, false); });
+  closeDurNum.addEventListener('change', (e) => setCloseDur(e.target.value, true));
+  setCloseDur(auraCfg.closeDur, false);
+
+  // --- Saved Tab 1..6 Config (default palette matching Image 2's joyful pastel stack!) ---
+  const TABS_V2_KEY = 'doshi_v2_tabs_cfg';
+  let tabsCfg = {
+    opacity: 0.72,
+    grain: 0.58,
+    textColor: '#ffffff',
+    textOpacity: 0.92,
+    textWeight: 500,
+    openDrop: 196,
+    colors: ['#f5d293', '#d66bbd', '#c07be8', '#cfa3e0', '#ccd8c8', '#eefab8']
+  };
+  try {
+    const st = localStorage.getItem(TABS_V2_KEY);
+    if (st) {
+      const pt = JSON.parse(st);
+      if (pt && typeof pt.opacity === 'number') tabsCfg.opacity = pt.opacity;
+      if (pt && typeof pt.grain === 'number') tabsCfg.grain = pt.grain;
+      if (pt && typeof pt.textColor === 'string') tabsCfg.textColor = pt.textColor;
+      if (pt && typeof pt.textOpacity === 'number') tabsCfg.textOpacity = pt.textOpacity;
+      if (pt && typeof pt.textWeight === 'number') tabsCfg.textWeight = pt.textWeight;
+      if (pt && typeof pt.openDrop === 'number') tabsCfg.openDrop = pt.openDrop;
+      if (pt && Array.isArray(pt.colors) && pt.colors.length === 6) tabsCfg.colors = pt.colors;
+    }
+  } catch (_) {}
+
+  function saveTabsCfg() {
+    try { localStorage.setItem(TABS_V2_KEY, JSON.stringify(tabsCfg)); } catch (_) {}
+  }
+
+  tabsCfg.colors.forEach((hex, i) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'color-item';
+    lbl.innerHTML = `<input type="color" value="${hex}" aria-label="탭 ${i+1}번 색" /><span>${i+1}번</span>`;
+    const inp = lbl.querySelector('input');
+    inp.addEventListener('input', (e) => {
+      tabsCfg.colors[i] = e.target.value;
+      renderMenu();
+    });
+    inp.addEventListener('change', (e) => {
+      tabsCfg.colors[i] = e.target.value;
+      renderMenu();
+      saveTabsCfg();
+    });
+    tabColorRow.appendChild(lbl);
+  });
+
+  function setTabOpPct(pct, save) {
+    const c = Math.max(0, Math.min(100, Math.round(Number(pct))));
+    if (Number.isNaN(c)) return;
+    tabsCfg.opacity = c / 100;
+    tabOpSlider.value = tabsCfg.opacity.toFixed(2);
+    tabOpNum.value = String(c);
+    renderMenu();
+    if (save) saveTabsCfg();
+  }
+  tabOpSlider.addEventListener('input', (e) => setTabOpPct(Number(e.target.value) * 100, false));
+  tabOpSlider.addEventListener('change', (e) => setTabOpPct(Number(e.target.value) * 100, true));
+  tabOpNum.addEventListener('input', (e) => { if (e.target.value !== '') setTabOpPct(e.target.value, false); });
+  tabOpNum.addEventListener('change', (e) => setTabOpPct(e.target.value, true));
+  setTabOpPct(tabsCfg.opacity * 100, false);
+
+  function setTabGrainPct(pct, save) {
+    const c = Math.max(0, Math.min(100, Math.round(Number(pct))));
+    if (Number.isNaN(c)) return;
+    tabsCfg.grain = c / 100;
+    tabGrainSlider.value = tabsCfg.grain.toFixed(2);
+    tabGrainNum.value = String(c);
+    tabGrainOverlays.forEach((el) => { el.style.opacity = String(tabsCfg.grain); });
+    if (save) saveTabsCfg();
+  }
+  tabGrainSlider.addEventListener('input', (e) => setTabGrainPct(Number(e.target.value) * 100, false));
+  tabGrainSlider.addEventListener('change', (e) => setTabGrainPct(Number(e.target.value) * 100, true));
+  tabGrainNum.addEventListener('input', (e) => { if (e.target.value !== '') setTabGrainPct(e.target.value, false); });
+  tabGrainNum.addEventListener('change', (e) => setTabGrainPct(e.target.value, true));
+  setTabGrainPct(tabsCfg.grain * 100, false);
+
+  function setTabTextColor(hex, save) {
+    tabsCfg.textColor = hex;
+    tabTextColor.value = hex;
+    tabLabels.forEach((el) => {
+      const txt = el.querySelector('.tab-label-txt');
+      if (txt) txt.style.color = hex;
+    });
+    if (save) saveTabsCfg();
+  }
+  tabTextColor.addEventListener('input', (e) => setTabTextColor(e.target.value, false));
+  tabTextColor.addEventListener('change', (e) => setTabTextColor(e.target.value, true));
+  setTabTextColor(tabsCfg.textColor, false);
+
+  function setTabTextOpPct(pct, save) {
+    const c = Math.max(0, Math.min(100, Math.round(Number(pct))));
+    if (Number.isNaN(c)) return;
+    tabsCfg.textOpacity = c / 100;
+    tabTextOpSlider.value = tabsCfg.textOpacity.toFixed(2);
+    tabTextOpNum.value = String(c);
+    renderMenu();
+    if (save) saveTabsCfg();
+  }
+  tabTextOpSlider.addEventListener('input', (e) => setTabTextOpPct(Number(e.target.value) * 100, false));
+  tabTextOpSlider.addEventListener('change', (e) => setTabTextOpPct(Number(e.target.value) * 100, true));
+  tabTextOpNum.addEventListener('input', (e) => { if (e.target.value !== '') setTabTextOpPct(e.target.value, false); });
+  tabTextOpNum.addEventListener('change', (e) => setTabTextOpPct(e.target.value, true));
+  setTabTextOpPct(tabsCfg.textOpacity * 100, false);
+
+  function setTabTextWeight(w, save) {
+    const n = Math.max(100, Math.min(900, Math.round(Number(w) / 10) * 10));
+    if (Number.isNaN(n)) return;
+    tabsCfg.textWeight = n;
+    tabTextWeightSlider.value = String(n);
+    tabTextWeightNum.value = String(n);
+    tabLabels.forEach((el) => {
+      const txt = el.querySelector('.tab-label-txt');
+      if (txt) {
+        txt.style.fontWeight = String(n);
+        txt.style.fontVariationSettings = `"wght" ${n}, "opsz" 14`;
+      }
+    });
+    if (save) saveTabsCfg();
+  }
+  tabTextWeightSlider.addEventListener('input', (e) => setTabTextWeight(e.target.value, false));
+  tabTextWeightSlider.addEventListener('change', (e) => setTabTextWeight(e.target.value, true));
+  tabTextWeightNum.addEventListener('input', (e) => { if (e.target.value !== '') setTabTextWeight(e.target.value, false); });
+  tabTextWeightNum.addEventListener('change', (e) => setTabTextWeight(e.target.value, true));
+  setTabTextWeight(tabsCfg.textWeight, false);
+
+  // --- Draggable & Resizable DOSHI Brand Logo (5 split PNGs + live letter-spacing, auto-saved!) ---
+  const LOGO_V2_KEY = 'doshi_v2_logo_cfg';
+  let logoCfg = { x: 84, y: 7, w: 78, gap: 2.3 };
+  try {
+    const sl = localStorage.getItem(LOGO_V2_KEY);
+    if (sl) {
+      const pl = JSON.parse(sl);
+      if (pl && typeof pl.x === 'number' && typeof pl.y === 'number' && typeof pl.w === 'number') {
+        logoCfg.x = pl.x;
+        logoCfg.y = pl.y;
+        logoCfg.w = pl.w;
+        if (typeof pl.gap === 'number') logoCfg.gap = pl.gap;
+      }
+    }
+  } catch (_) {}
+
+  function saveLogoCfg() {
+    try { localStorage.setItem(LOGO_V2_KEY, JSON.stringify(logoCfg)); } catch (_) {}
+  }
+  function applyLogoCfg() {
+    brandLogo.style.left = `${logoCfg.x.toFixed(2)}%`;
+    brandLogo.style.top = `${logoCfg.y.toFixed(2)}%`;
+    brandLogo.style.gap = `${logoCfg.gap.toFixed(1)}px`;
+    const ch = Math.max(8, logoCfg.w * 0.278);
+    brandLogoImgs.forEach((img) => { img.style.height = `${ch.toFixed(1)}px`; });
+    logoSizeSlider.value = String(Math.max(40, Math.min(200, Math.round(logoCfg.w))));
+    logoSizeNum.value = String(Math.round(logoCfg.w));
+    logoGapSlider.value = String(Math.max(0, Math.min(16, logoCfg.gap)));
+    logoGapNum.value = logoCfg.gap.toFixed(1);
+  }
+  applyLogoCfg();
+
+  function setLogoSize(px, save) {
+    const n = Math.max(30, Math.min(260, Math.round(Number(px))));
+    if (Number.isNaN(n)) return;
+    logoCfg.w = n;
+    applyLogoCfg();
+    if (save) saveLogoCfg();
+  }
+  logoSizeSlider.addEventListener('input', (e) => setLogoSize(e.target.value, false));
+  logoSizeSlider.addEventListener('change', (e) => setLogoSize(e.target.value, true));
+  logoSizeNum.addEventListener('input', (e) => { if (e.target.value !== '') setLogoSize(e.target.value, false); });
+  logoSizeNum.addEventListener('change', (e) => setLogoSize(e.target.value, true));
+
+  function setLogoGap(px, save) {
+    const n = Math.max(-2, Math.min(24, Number(px)));
+    if (Number.isNaN(n)) return;
+    logoCfg.gap = Math.round(n * 5) / 5;
+    applyLogoCfg();
+    if (save) saveLogoCfg();
+  }
+  logoGapSlider.addEventListener('input', (e) => setLogoGap(e.target.value, false));
+  logoGapSlider.addEventListener('change', (e) => setLogoGap(e.target.value, true));
+  logoGapNum.addEventListener('input', (e) => { if (e.target.value !== '') setLogoGap(e.target.value, false); });
+  logoGapNum.addEventListener('change', (e) => setLogoGap(e.target.value, true));
+
+  let logoDragging = false;
+  let logoPointerId = null;
+  let logoStartX = 0, logoStartY = 0, logoOrigX = 0, logoOrigY = 0;
+
+  brandLogo.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    logoDragging = true;
+    logoPointerId = e.pointerId;
+    logoStartX = e.clientX;
+    logoStartY = e.clientY;
+    logoOrigX = logoCfg.x;
+    logoOrigY = logoCfg.y;
+    brandLogo.classList.add('selected');
+    brandLogo.setPointerCapture(e.pointerId);
+  });
+  brandLogo.addEventListener('pointermove', (e) => {
+    if (!logoDragging || e.pointerId !== logoPointerId) return;
+    e.stopPropagation();
+    const sr = stage.getBoundingClientRect();
+    let nx = logoOrigX + ((e.clientX - logoStartX) / sr.width) * 100;
+    let ny = logoOrigY + ((e.clientY - logoStartY) / sr.height) * 100;
+    // Gentle magnetic snap to horizontal center (50%)
+    if (Math.abs(nx - 50) < 2.2) nx = 50;
+    logoCfg.x = Math.max(6, Math.min(94, nx));
+    logoCfg.y = Math.max(3, Math.min(97, ny));
+    applyLogoCfg();
+  });
+  function endLogoDrag(e) {
+    if (!logoDragging || e.pointerId !== logoPointerId) return;
+    logoDragging = false;
+    logoPointerId = null;
+    try { brandLogo.releasePointerCapture(e.pointerId); } catch (_) {}
+    saveLogoCfg();
+  }
+  brandLogo.addEventListener('pointerup', endLogoDrag);
+  brandLogo.addEventListener('pointercancel', endLogoDrag);
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target !== brandLogo) brandLogo.classList.remove('selected');
+  });
+
+  // --- Image 4 GIF-Inspired Silky Swirling Diagonal Ribbon Shader (60fps!) ---
+  const SW = 88;
+  const SH = 44;
+  const off = document.createElement('canvas');
+  off.width = SW;
+  off.height = SH;
+  const octx = off.getContext('2d');
+  const imgData = octx.createImageData(SW, SH);
+  const data = imgData.data;
+
+  canvas.width = 320;
+  canvas.height = 160;
+  ctx.imageSmoothingEnabled = true;
+
+  // --- 10 Ultra-Soft 8-Anchor Organic Mesh Gradients (ALL 8 COLORS ALWAYS VISIBLE EVERY FRAME!) ---
+  const SHAPE_MODES = [
+    '유기 메시', '사선 흐름', '가로 층위', '세로 장막', '대각 융합',
+    '아치 곡선', '파노라마', '꽃잎 8색', '부유 8색', '실크 안개'
+  ];
+  const shapeGrid = document.getElementById('shapeGrid');
+  const shapeBtns = SHAPE_MODES.map((label, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'shape-btn' + (auraCfg.mode === idx ? ' active' : '');
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      auraCfg.mode = idx;
+      shapeBtns.forEach((el, j) => el.classList.toggle('active', j === idx));
+      saveAuraCfg();
+    });
+    shapeGrid.appendChild(b);
+    return b;
+  });
+
+  // Every single layout holds ALL 8 distinct color anchors INSIDE the visible frame
+  // so every one of the 8 colors c[0]..c[7] is ALWAYS richly present at every instant!
+  const MESH_LAYOUTS = [
+    // 0: 유기 메시 (balanced organic 4×2 scatter)
+    [[-0.82,-0.52],[-0.28,-0.58],[0.26,-0.46],[0.80,-0.50],[-0.76,0.48],[-0.22,0.56],[0.30,0.46],[0.82,0.48]],
+    // 1: 사선 흐름 (diagonal ascending organic ribbon)
+    [[-0.88,-0.62],[-0.62,-0.24],[-0.34,0.18],[-0.08,0.52],[0.18,-0.50],[0.42,-0.12],[0.64,0.28],[0.88,0.62]],
+    // 2: 가로 층위 (organic undulating horizontal bands)
+    [[-0.78,-0.72],[0.42,-0.66],[-0.34,-0.32],[0.76,-0.22],[-0.74,0.14],[0.24,0.24],[-0.38,0.62],[0.78,0.66]],
+    // 3: 세로 장막 (asymmetrical vertical silk folds)
+    [[-0.88,-0.35],[-0.82,0.42],[-0.34,-0.54],[-0.26,0.34],[0.24,-0.42],[0.32,0.48],[0.80,-0.46],[0.86,0.36]],
+    // 4: 대각 융합 (two-tier sweeping cross-diagonal)
+    [[-0.82,-0.64],[-0.24,-0.16],[0.32,0.24],[0.84,0.64],[-0.80,0.60],[-0.28,0.18],[0.28,-0.22],[0.82,-0.62]],
+    // 5: 아치 곡선 (organic soft rainbow arch across the frame)
+    [[-0.86,0.56],[-0.62,0.02],[-0.34,-0.46],[0.00,-0.62],[0.34,-0.44],[0.62,0.04],[0.86,0.56],[0.00,0.36]],
+    // 6: 파노라마 (wide staggered panorama spread)
+    [[-0.88,-0.20],[-0.62,0.44],[-0.36,-0.48],[-0.10,0.18],[0.16,-0.38],[0.42,0.40],[0.68,-0.44],[0.88,0.16]],
+    // 7: 꽃잎 8색 (soft asymmetrical outer-to-inner bloom)
+    [[-0.82,-0.58],[0.00,-0.70],[0.82,-0.56],[-0.84,0.04],[0.84,0.06],[-0.76,0.62],[0.08,0.68],[0.78,0.60]],
+    // 8: 부유 8색 (playful drifting asymmetrical clusters)
+    [[-0.84,-0.42],[-0.46,0.56],[-0.22,-0.62],[0.08,0.10],[0.38,-0.48],[0.52,0.54],[0.84,-0.18],[0.18,0.66]],
+    // 9: 실크 안개 (ultra-wide dreamy low-angle veil)
+    [[-0.86,-0.58],[-0.56,0.58],[-0.28,-0.18],[0.02,-0.66],[0.24,0.42],[0.54,-0.34],[0.82,0.54],[0.86,-0.60]]
+  ];
+
+  // Smooth bounded 8-anchor mesh blender:
+  // Every pixel blends smoothly across all 8 anchors with soft Gaussian/power falloff
+  // and gentle organic coordinate warp (zero hard edges, zero missing colors!)
+  function renderSilkyRibbon(t) {
+    const c = auraRGBs;
+    const mode = Math.max(0, Math.min(9, auraCfg.mode || 0));
+    const base = MESH_LAYOUTS[mode];
+
+    // Drift each of the 8 anchors softly inside safe bounds (all 8 stay visible forever!)
+    const ax = new Float32Array(8);
+    const ay = new Float32Array(8);
+    const driftAmp = mode === 8 ? 0.16 : 0.11;
+    const warpAmp = mode === 9 ? 0.24 : (mode === 1 || mode === 5 ? 0.18 : 0.14);
+    const sharpness = mode === 7 ? 3.8 : (mode === 9 ? 2.6 : 3.2);
+
+    for (let i = 0; i < 8; i++) {
+      const ph = i * 1.17 + mode * 0.63;
+      const spd = 0.24 + (i % 3) * 0.06;
+      ax[i] = Math.max(-0.92, Math.min(0.92, base[i][0] + Math.sin(t * spd + ph) * driftAmp));
+      ay[i] = Math.max(-0.78, Math.min(0.78, base[i][1] + Math.cos(t * (spd * 0.88) + ph * 1.3) * (driftAmp * 0.85)));
+    }
+
+    for (let py = 0; py < SH; py++) {
+      const oy = (py / (SH - 1)) * 2 - 1;
+      for (let px = 0; px < SW; px++) {
+        const ox = (px / (SW - 1)) * 2 - 1;
+        // Soft organic fluid warp so shapes flow like silk rather than rigid circles
+        const wx = ox + Math.sin(oy * 1.7 + t * 0.28 + mode) * warpAmp;
+        const wy = oy + Math.cos(ox * 1.5 - t * 0.24 + mode * 0.7) * (warpAmp * 0.85);
+
+        let wSum = 0;
+        let r = 0, g = 0, b = 0;
+        for (let i = 0; i < 8; i++) {
+          const dx = (wx - ax[i]) * 0.86;
+          const dy = (wy - ay[i]) * 1.05;
+          const d2 = dx * dx + dy * dy + 0.045;
+          const w = 1 / Math.pow(d2, sharpness * 0.52);
+          r += c[i][0] * w;
+          g += c[i][1] * w;
+          b += c[i][2] * w;
+          wSum += w;
+        }
+
+        const idx = (py * SW + px) * 4;
+        data[idx] = r / wSum;
+        data[idx + 1] = g / wSum;
+        data[idx + 2] = b / wSum;
+        data[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(imgData, 0, 0);
+    ctx.drawImage(off, 0, 0, 320, 160);
+  }
+
+  let lastNow = performance.now();
+  let animTime = 0;
+  function tick(now) {
+    const dt = Math.min(0.08, (now - lastNow) * 0.001);
+    lastNow = now;
+    animTime += dt * auraCfg.speed;
+    renderSilkyRibbon(animTime);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // --- Image 2 Expansion + Existing Spotlight Accordion Interaction ---
+  // Closed: Aura Tab centered at y=0; all 6 cards neatly hidden behind it.
+  // Open:   Aura Tab glides DOWN (+152px); cards 1..6 glide UP above Aura Tab!
+
+  function renderMenu() {
+    const AURA_OPEN_DROP = tabsCfg.openDrop;
+    const BASE_GAP = 48; // 1.5x wider spacing across ALL tabs including the 1st tab!
+    const EXTRA_OPEN = 36; // 1.5x wider spotlight opening
+    const topTarget = Math.max(0, Math.min(5, focusPos));
+
+    // Calm composed gesture: don't drag Aura tab physically with finger; trigger exact tap animation on release/threshold!
+    const baseAuraY = menuOpen ? AURA_OPEN_DROP : 0;
+    const auraY = baseAuraY;
+    deckGroup.classList.toggle('open', menuOpen);
+    deckGroup.classList.toggle('dragging', deckDragging);
+    deckGroup.style.setProperty('--close-dur', `${auraCfg.closeDur.toFixed(2)}s`);
+    deckGroup.style.transform = `translate(-50%, calc(-50% + ${auraY.toFixed(1)}px))`;
+
+    // Inside the fixed 620px-tall GPU cards, compute how many pixels each card rises above Aura center
+    const tabH = auraToggle.offsetHeight || (Math.min(window.innerWidth * 0.82, 344) * 0.49);
+    const CARD_FIXED_H = 620;
+
+    const topCum = [];
+    let acc = 0;
+    for (let k = 0; k < 6; k++) {
+      // During spring settle, each card tracks its own gently cascaded spring position!
+      const effTarget = springAnimating ? cardPos[k] : topTarget;
+      const openW = Math.max(0, 1 - Math.abs(k - effTarget));
+      const step = BASE_GAP * Math.pow(0.92, k) + EXTRA_OPEN * openW;
+      acc += step;
+      // Visible top edge sits (tabH * 0.5 + acc) px above Aura Tab center line
+      const visibleTopAboveCenter = tabH * 0.5 + acc;
+      const translateY = CARD_FIXED_H - visibleTopAboveCenter;
+      topCum.push({ translateY, step });
+    }
+
+    const liveFrames = deckDragging || springAnimating;
+    menuPills.forEach((pill, i) => {
+      const k = 5 - i; // 0 = 1번 (frontmost closest to Aura Tab), 5 = 6번 (outermost top)
+      const info = topCum[k];
+      const rgb = hexToRgb(tabsCfg.colors[k]);
+      const light = [
+        Math.min(255, rgb[0] + 22),
+        Math.min(255, rgb[1] + 22),
+        Math.min(255, rgb[2] + 22)
+      ];
+      pill.style.background = `linear-gradient(180deg, ${rgba(light, 1)} 0%, ${rgba(rgb, 1)} 100%)`;
+      pill.style.zIndex = String(14 - k);
+
+      const lbl = tabLabels[i];
+      if (menuOpen) {
+        const delay = liveFrames ? '0ms' : `${Math.round(k * 24)}ms`;
+        pill.style.transitionDelay = delay;
+        pill.style.transform = `translate(-50%, ${info.translateY.toFixed(1)}px)`;
+        pill.style.opacity = String(tabsCfg.opacity);
+
+        if (lbl) {
+          // Exact same z-index as its own pill + razor-clean clip-path so occluded bottom part NEVER bleeds through translucent glass!
+          const selectedH = BASE_GAP * Math.pow(0.92, k) + EXTRA_OPEN;
+          const clipBottom = Math.max(0, CARD_FIXED_H - info.step);
+          const txt = lbl.querySelector('.tab-label-txt');
+          lbl.style.zIndex = String(14 - k);
+          lbl.style.transitionDelay = delay;
+          lbl.style.transform = `translate(-50%, ${info.translateY.toFixed(1)}px)`;
+          lbl.style.clipPath = `inset(0px 0px ${clipBottom.toFixed(1)}px 0px)`;
+          lbl.style.opacity = String(tabsCfg.textOpacity);
+          if (txt) {
+            txt.style.height = `${selectedH.toFixed(1)}px`;
+            txt.style.color = tabsCfg.textColor;
+          }
+        }
+      } else {
+        // Vanish cleanly in place (zero top or bottom afterimage) while ONLY the Aura Tab rises!
+        const tuckedY = CARD_FIXED_H - (tabH * 0.5 - 6);
+        pill.style.transitionDelay = '0ms';
+        pill.style.transform = `translate(-50%, ${tuckedY.toFixed(1)}px)`;
+        pill.style.opacity = '0';
+
+        if (lbl) {
+          lbl.style.transitionDelay = '0ms';
+          lbl.style.transform = `translate(-50%, ${tuckedY.toFixed(1)}px)`;
+          lbl.style.opacity = '0';
+        }
+      }
+    });
+
+    menuLayer.classList.toggle('open', menuOpen);
+    menuLayer.classList.toggle('dragging', deckDragging || springAnimating);
+    auraToggle.classList.toggle('deck-dragging', deckDragging);
+    menuLayer.setAttribute('aria-hidden', String(!menuOpen));
+
+    colorChipBtn.classList.toggle('hide', tunerOpen);
+    colorToolbar.classList.toggle('show', tunerOpen);
+  }
+
+  // Unified drag-or-tap controller:
+  // - Aura tab: pull DOWN to open, push UP to close (plus tap still toggles!)
+  // - Menu pills & stage: existing 6-card spotlight accordion + luxury release spring
+  let deckPointerId = null;
+  let deckStartY = 0;
+  let deckStartFocus = 0;
+  let deckMoved = false;
+
+  function stopSpring() {
+    if (springRaf !== null) {
+      cancelAnimationFrame(springRaf);
+      springRaf = null;
+    }
+    springAnimating = false;
+  }
+
+  function startReleaseSpring(targetFocus, initVel) {
+    stopSpring();
+    springAnimating = true;
+    springLastNow = performance.now();
+    // Seed gentle initial velocity with subtle physical cascade on rear cards
+    const v0 = Math.max(-7.5, Math.min(7.5, initVel || 0));
+    for (let k = 0; k < 6; k++) {
+      cardVel[k] = v0 * (1 - k * 0.04);
+    }
+
+    function stepSpring(now) {
+      const dt = Math.min(0.032, Math.max(0.001, (now - springLastNow) * 0.001));
+      springLastNow = now;
+      if (!menuOpen || deckDragging) {
+        stopSpring();
+        renderMenu();
+        return;
+      }
+      let settled = true;
+      for (let k = 0; k < 6; k++) {
+        // Luxury damped spring: restrained ~4% overshoot, rear cards lag softly in cascade
+        const stiffness = 195 - k * 15;
+        const damping = 21.5 - k * 0.65;
+        const force = (targetFocus - cardPos[k]) * stiffness - cardVel[k] * damping;
+        cardVel[k] += force * dt;
+        cardPos[k] += cardVel[k] * dt;
+        // Soft physical clamp so cards never overshoot past deck bounds harshly
+        cardPos[k] = Math.max(-0.28, Math.min(5.28, cardPos[k]));
+        if (Math.abs(targetFocus - cardPos[k]) > 0.002 || Math.abs(cardVel[k]) > 0.005) {
+          settled = false;
+        }
+      }
+      renderMenu();
+      if (settled) {
+        for (let k = 0; k < 6; k++) {
+          cardPos[k] = targetFocus;
+          cardVel[k] = 0;
+        }
+        stopSpring();
+        renderMenu();
+        return;
+      }
+      springRaf = requestAnimationFrame(stepSpring);
+    }
+    springRaf = requestAnimationFrame(stepSpring);
+  }
+
+  function syncSpringToFocus(val) {
+    for (let k = 0; k < 6; k++) {
+      cardPos[k] = val;
+      cardVel[k] = 0;
+    }
+  }
+
+  function onDeckPointerDown(e) {
+    e.stopPropagation();
+    stopSpring();
+    deckPointerId = e.pointerId;
+    deckStartY = e.clientY;
+    lastDragY = e.clientY;
+    lastDragTime = performance.now();
+    releaseVel = 0;
+    deckStartFocus = focusPos;
+    deckMoved = false;
+    if (menuOpen) {
+      deckDragging = true;
+      syncSpringToFocus(focusPos);
+      e.currentTarget.setPointerCapture(e.pointerId);
+      renderMenu();
+    }
+  }
+
+  function onDeckPointerMove(e) {
+    if (deckPointerId === null || e.pointerId !== deckPointerId) return;
+    const dy = e.clientY - deckStartY;
+    if (Math.abs(dy) > 5) deckMoved = true;
+    if (!menuOpen || !deckDragging) return;
+    const now = performance.now();
+    const dt = Math.max(0.004, (now - lastDragTime) * 0.001);
+    const instantVel = ((e.clientY - lastDragY) / 46) / dt;
+    releaseVel = releaseVel * 0.45 + instantVel * 0.55;
+    lastDragY = e.clientY;
+    lastDragTime = now;
+    focusPos = Math.max(0, Math.min(5, deckStartFocus + dy / 46));
+    syncSpringToFocus(focusPos);
+    renderMenu();
+  }
+
+  function onDeckPointerUp(e) {
+    if (deckPointerId === null || e.pointerId !== deckPointerId) return;
+    const wasTap = !deckMoved;
+    const target = e.currentTarget;
+    deckPointerId = null;
+    deckDragging = false;
+
+    if (wasTap) {
+      stopSpring();
+      if (!menuOpen) {
+        menuOpen = true;
+        focusPos = 0;
+      } else if (target === auraToggle) {
+        menuOpen = false;
+        focusPos = 0;
+      } else {
+        const idx = target.dataset.idx !== undefined ? Number(target.dataset.idx) : null;
+        if (idx !== null) focusPos = 5 - idx;
+      }
+      syncSpringToFocus(focusPos);
+      renderMenu();
+    } else if (menuOpen) {
+      const fromPos = focusPos;
+      focusPos = Math.max(0, Math.min(5, Math.round(focusPos)));
+      for (let k = 0; k < 6; k++) cardPos[k] = fromPos;
+      startReleaseSpring(focusPos, releaseVel);
+    } else {
+      renderMenu();
+    }
+  }
+
+  function onAuraPointerDown(e) {
+    e.stopPropagation();
+    stopSpring();
+    deckPointerId = e.pointerId;
+    deckStartY = e.clientY;
+    auraSwipeLastY = e.clientY;
+    auraSwipeLastTime = performance.now();
+    auraSwipeVelPx = 0;
+    auraSwipeMode = true;
+    auraSwipeWasOpen = menuOpen;
+    auraSwipeOffsetY = 0;
+    deckMoved = false;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    renderMenu();
+  }
+
+  function onAuraPointerMove(e) {
+    if (!auraSwipeMode || deckPointerId === null || e.pointerId !== deckPointerId) return;
+    const dy = e.clientY - deckStartY;
+    if (Math.abs(dy) > 5) deckMoved = true;
+    const now = performance.now();
+    const dt = Math.max(0.004, (now - auraSwipeLastTime) * 0.001);
+    const instVel = (e.clientY - auraSwipeLastY) / dt;
+    auraSwipeVelPx = auraSwipeVelPx * 0.4 + instVel * 0.6;
+    auraSwipeLastY = e.clientY;
+    auraSwipeLastTime = now;
+  }
+
+  function onAuraPointerUp(e) {
+    if (!auraSwipeMode || deckPointerId === null || e.pointerId !== deckPointerId) return;
+    const dy = e.clientY - deckStartY;
+    const wasTap = !deckMoved;
+    const wasOpen = auraSwipeWasOpen;
+    const vel = auraSwipeVelPx;
+    deckPointerId = null;
+    auraSwipeMode = false;
+    auraSwipeOffsetY = 0;
+
+    if (wasTap) {
+      menuOpen = !wasOpen;
+      focusPos = 0;
+    } else if (!wasOpen) {
+      if (dy > 26 || vel > 320) {
+        menuOpen = true;
+        focusPos = 0;
+      }
+    } else {
+      if (dy < -26 || vel < -320) {
+        menuOpen = false;
+        focusPos = 0;
+      }
+    }
+    syncSpringToFocus(focusPos);
+    renderMenu();
+  }
+
+  auraToggle.addEventListener('pointerdown', onAuraPointerDown);
+  auraToggle.addEventListener('pointermove', onAuraPointerMove);
+  auraToggle.addEventListener('pointerup', onAuraPointerUp);
+  auraToggle.addEventListener('pointercancel', onAuraPointerUp);
+  menuPills.forEach((pill) => {
+    pill.addEventListener('pointerdown', onDeckPointerDown);
+    pill.addEventListener('pointermove', onDeckPointerMove);
+    pill.addEventListener('pointerup', onDeckPointerUp);
+    pill.addEventListener('pointercancel', onDeckPointerUp);
+  });
+
+  let stageDeckActive = false;
+  let stageClosedSwipe = false;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target !== stage) return;
+    if (tunerOpen) {
+      tunerOpen = false;
+      renderMenu();
+      return;
+    }
+    stopSpring();
+    deckPointerId = e.pointerId;
+    deckStartY = e.clientY;
+    lastDragY = e.clientY;
+    lastDragTime = performance.now();
+    releaseVel = 0;
+    deckMoved = false;
+    stage.setPointerCapture(e.pointerId);
+    if (menuOpen) {
+      stageDeckActive = true;
+      stageClosedSwipe = false;
+      deckStartFocus = focusPos;
+      deckDragging = true;
+      syncSpringToFocus(focusPos);
+      renderMenu();
+    } else {
+      stageDeckActive = false;
+      stageClosedSwipe = true;
+    }
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (deckPointerId === null || e.pointerId !== deckPointerId) return;
+    if (stageClosedSwipe) {
+      const dy = e.clientY - deckStartY;
+      if (Math.abs(dy) > 5) deckMoved = true;
+      const now = performance.now();
+      const dt = Math.max(0.004, (now - lastDragTime) * 0.001);
+      releaseVel = releaseVel * 0.4 + ((e.clientY - lastDragY) / dt) * 0.6;
+      lastDragY = e.clientY;
+      lastDragTime = now;
+      return;
+    }
+    if (stageDeckActive) onDeckPointerMove(e);
+  });
+
+  function onStageDeckUp(e) {
+    if (deckPointerId === null || e.pointerId !== deckPointerId) return;
+    if (stageClosedSwipe) {
+      const dy = e.clientY - deckStartY;
+      const vel = releaseVel;
+      stageClosedSwipe = false;
+      deckPointerId = null;
+      if (dy > 26 || vel > 320) {
+        menuOpen = true;
+        focusPos = 0;
+        syncSpringToFocus(0);
+        renderMenu();
+      }
+      return;
+    }
+    if (!stageDeckActive) return;
+    const wasTap = !deckMoved;
+    const dy = e.clientY - deckStartY;
+    const startedAtZero = deckStartFocus <= 0.1;
+    stageDeckActive = false;
+    deckPointerId = null;
+    deckDragging = false;
+    if (wasTap) {
+      stopSpring();
+      menuOpen = false;
+      focusPos = 0;
+      syncSpringToFocus(focusPos);
+      renderMenu();
+    } else if (startedAtZero && dy < -38) {
+      // Pull UP cleanly from the 1st tab on empty background to close!
+      stopSpring();
+      menuOpen = false;
+      focusPos = 0;
+      syncSpringToFocus(0);
+      renderMenu();
+    } else {
+      const fromPos = focusPos;
+      focusPos = Math.max(0, Math.min(5, Math.round(focusPos)));
+      for (let k = 0; k < 6; k++) cardPos[k] = fromPos;
+      startReleaseSpring(focusPos, releaseVel);
+    }
+  }
+  stage.addEventListener('pointerup', onStageDeckUp);
+  stage.addEventListener('pointercancel', onStageDeckUp);
+
+  // --- CONFIDE Sanctuary Chat (LOCKED final design! Only menu button opacity tuner remains) ---
+  const confideSheet = document.getElementById('confideSheet');
+  const cfBgCanvas = document.getElementById('cfBgCanvas');
+  const cfBgCtx = cfBgCanvas.getContext('2d');
+  const confideCloseBtn = document.getElementById('confideCloseBtn');
+  const confideForm = document.getElementById('confideForm');
+  const confideInput = document.getElementById('confideInput');
+  const confideLog = document.getElementById('confideLog');
+  const cfPulseCanvas = document.getElementById('cfPulseCanvas');
+  const lunaStop1 = document.getElementById('lunaStop1');
+  const lunaStop2 = document.getElementById('lunaStop2');
+  const lunaCoreS1 = document.getElementById('lunaCoreS1');
+  const lunaCoreS2 = document.getElementById('lunaCoreS2');
+  const lunaTopFlood = document.getElementById('lunaTopFlood');
+
+  const CONFIDE_CFG_KEY = 'doshi_confide_ui_cfg';
+  let cfCfg = {
+    orbSize: 74, orbC1: '#d7be1e', orbC2: '#cdb423', orbGlow: 55,
+    bubbleOp: 20, grainOp: 0, sendOp: 35, sendColor: '#8ca50e',
+    chatFont: 'Pretendard',
+    bgSpeed: 6, bgMode: 1,
+    bgColors: ['#8caa64','#bed26e','#ffffbe','#ebf0a0','#96b464','#96aa64','#bed778','#e6f082'],
+    pulseColor: '#ebf7be', pulseY: 15, pulseSpeed: 1,
+    homeBtnOp: 70
+  };
+  try {
+    const scf = localStorage.getItem(CONFIDE_CFG_KEY);
+    if (scf) {
+      const pcf = JSON.parse(scf);
+      if (pcf && typeof pcf.orbSize === 'number') cfCfg.orbSize = pcf.orbSize;
+      if (pcf && typeof pcf.orbC1 === 'string') cfCfg.orbC1 = pcf.orbC1;
+      if (pcf && typeof pcf.orbC2 === 'string') cfCfg.orbC2 = pcf.orbC2;
+      if (pcf && typeof pcf.orbGlow === 'number') cfCfg.orbGlow = pcf.orbGlow;
+      if (pcf && typeof pcf.bubbleOp === 'number') cfCfg.bubbleOp = pcf.bubbleOp;
+      if (pcf && typeof pcf.grainOp === 'number') cfCfg.grainOp = pcf.grainOp;
+      if (pcf && typeof pcf.sendOp === 'number') cfCfg.sendOp = pcf.sendOp;
+      if (pcf && typeof pcf.sendColor === 'string') cfCfg.sendColor = pcf.sendColor;
+      if (pcf && typeof pcf.chatFont === 'string') cfCfg.chatFont = pcf.chatFont;
+      if (pcf && typeof pcf.bgSpeed === 'number') cfCfg.bgSpeed = pcf.bgSpeed;
+      if (pcf && typeof pcf.bgMode === 'number') cfCfg.bgMode = Math.max(0, Math.min(9, Math.round(pcf.bgMode)));
+      if (pcf && Array.isArray(pcf.bgColors) && pcf.bgColors.length === 8) cfCfg.bgColors = pcf.bgColors;
+      if (pcf && typeof pcf.pulseColor === 'string') cfCfg.pulseColor = pcf.pulseColor;
+      if (pcf && typeof pcf.pulseY === 'number') cfCfg.pulseY = pcf.pulseY;
+      if (pcf && typeof pcf.pulseSpeed === 'number') cfCfg.pulseSpeed = pcf.pulseSpeed;
+      if (pcf && typeof pcf.homeBtnOp === 'number') cfCfg.homeBtnOp = pcf.homeBtnOp;
+    }
+  } catch (_) {}
+
+  let cfBgRGBs = cfCfg.bgColors.map(hexToRgb);
+
+  function saveCfCfg() {
+    try { localStorage.setItem(CONFIDE_CFG_KEY, JSON.stringify(cfCfg)); } catch (_) {}
+  }
+  function applyCfCfg() {
+    confideSheet.style.setProperty('--cf-orb-size', `${cfCfg.orbSize}px`);
+    const op = cfCfg.bubbleOp / 100;
+    confideSheet.style.setProperty('--cf-bubble-op', op.toFixed(2));
+    confideSheet.classList.toggle('cf-zero', cfCfg.bubbleOp <= 0);
+    if (cfCfg.bubbleOp <= 0) {
+      confideSheet.style.setProperty('--cf-border-col', 'transparent');
+      confideSheet.style.setProperty('--cf-shadow', 'none');
+      confideSheet.style.setProperty('--cf-backdrop', 'none');
+    } else {
+      const bAlpha = Math.min(0.85, op * 1.18).toFixed(3);
+      const sTop = Math.min(0.88, op * 1.25).toFixed(3);
+      const sBot = Math.min(0.42, op * 0.45).toFixed(3);
+      const sOut = Math.min(0.18, op * 0.18).toFixed(3);
+      const blurPx = (cfCfg.bubbleOp * 0.20).toFixed(1);
+      confideSheet.style.setProperty('--cf-border-col', `rgba(255, 255, 255, ${bAlpha})`);
+      confideSheet.style.setProperty('--cf-shadow', `inset 0 1.4px 2px rgba(255, 255, 255, ${sTop}), inset 0 -1.5px 4px rgba(255, 255, 255, ${sBot}), 0 6px 18px rgba(72, 96, 46, ${sOut})`);
+      confideSheet.style.setProperty('--cf-backdrop', `blur(${blurPx}px)`);
+    }
+    confideSheet.style.setProperty('--cf-grain-op', (cfCfg.grainOp / 100).toFixed(2));
+    confideSheet.style.setProperty('--cf-send-op', (cfCfg.sendOp / 100).toFixed(2));
+    confideSheet.style.setProperty('--cf-pulse-y', `${cfCfg.pulseY}px`);
+    confideSheet.style.setProperty('--cf-font', `"${cfCfg.chatFont}", -apple-system, sans-serif`);
+    const rgb = hexToRgb(cfCfg.sendColor);
+    confideSheet.style.setProperty('--cf-send-r', String(rgb[0]));
+    confideSheet.style.setProperty('--cf-send-g', String(rgb[1]));
+    confideSheet.style.setProperty('--cf-send-b', String(rgb[2]));
+    if (lunaStop1) lunaStop1.setAttribute('stop-color', cfCfg.orbC1);
+    if (lunaStop2) lunaStop2.setAttribute('stop-color', cfCfg.orbC1);
+    const gl = cfCfg.orbGlow / 100;
+    if (lunaCoreS1) lunaCoreS1.setAttribute('stop-opacity', (gl * 0.88).toFixed(3));
+    if (lunaCoreS2) lunaCoreS2.setAttribute('stop-opacity', (gl * 0.24).toFixed(3));
+    if (lunaTopFlood) lunaTopFlood.setAttribute('flood-opacity', (gl * 0.72).toFixed(3));
+    confideCloseBtn.style.setProperty('--cf-home-glass-op', (cfCfg.homeBtnOp / 100).toFixed(2));
+    cfBgRGBs = cfCfg.bgColors.map(hexToRgb);
+  }
+  applyCfCfg();
+
+  if (typeof grainDataUrl !== 'undefined') {
+    confideSheet.style.setProperty('--grain-url', `url(${grainDataUrl})`);
+  }
+
+  // Offscreen renderer for CONFIDE 8-color / 10-style Aura background
+  const cfOff = document.createElement('canvas');
+  cfOff.width = SW;
+  cfOff.height = SH;
+  const cfOctx = cfOff.getContext('2d');
+  const cfImg = cfOctx.createImageData(SW, SH);
+  const cfData = cfImg.data;
+  cfBgCanvas.width = 240;
+  cfBgCanvas.height = 360;
+  cfBgCtx.imageSmoothingEnabled = true;
+
+  function renderCfBg(t) {
+    const c = cfBgRGBs;
+    const mode = Math.max(0, Math.min(9, cfCfg.bgMode || 0));
+    const base = MESH_LAYOUTS[mode];
+    const ax = new Float32Array(8);
+    const ay = new Float32Array(8);
+    const driftAmp = mode === 8 ? 0.16 : 0.11;
+    const warpAmp = mode === 9 ? 0.24 : (mode === 1 || mode === 5 ? 0.18 : 0.14);
+    const sharpness = mode === 7 ? 3.8 : (mode === 9 ? 2.6 : 3.2);
+    for (let i = 0; i < 8; i++) {
+      const ph = i * 1.17 + mode * 0.63;
+      const spd = 0.24 + (i % 3) * 0.06;
+      ax[i] = Math.max(-0.92, Math.min(0.92, base[i][0] + Math.sin(t * spd + ph) * driftAmp));
+      ay[i] = Math.max(-0.78, Math.min(0.78, base[i][1] + Math.cos(t * (spd * 0.88) + ph * 1.3) * (driftAmp * 0.85)));
+    }
+    for (let py = 0; py < SH; py++) {
+      const oy = (py / (SH - 1)) * 2 - 1;
+      for (let px = 0; px < SW; px++) {
+        const ox = (px / (SW - 1)) * 2 - 1;
+        const wx = ox + Math.sin(oy * 1.7 + t * 0.28 + mode) * warpAmp;
+        const wy = oy + Math.cos(ox * 1.5 - t * 0.24 + mode * 0.7) * (warpAmp * 0.85);
+        let wSum = 0, r = 0, g = 0, b = 0;
+        for (let i = 0; i < 8; i++) {
+          const dx = (wx - ax[i]) * 0.86;
+          const dy = (wy - ay[i]) * 1.05;
+          const d2 = dx * dx + dy * dy + 0.045;
+          const w = 1 / Math.pow(d2, sharpness * 0.52);
+          r += c[i][0] * w; g += c[i][1] * w; b += c[i][2] * w; wSum += w;
+        }
+        const idx = (py * SW + px) * 4;
+        cfData[idx] = r / wSum; cfData[idx + 1] = g / wSum; cfData[idx + 2] = b / wSum; cfData[idx + 3] = 255;
+      }
+    }
+    cfOctx.putImageData(cfImg, 0, 0);
+    cfBgCtx.drawImage(cfOff, 0, 0, cfBgCanvas.width, cfBgCanvas.height);
+  }
+
+  // --- IMG_8149-style Monochrome Vertical Sound-Bar Spectrum (40% width, +30% height, crisp airy 22 bars!) ---
+  const BAR_COUNT = 22;
+  const cfBars = Array.from({ length: BAR_COUNT }, () => ({
+    top: 2.6 + Math.random() * 7.8,
+    bot: 2.6 + Math.random() * 7.8,
+    targetTop: 3.2 + Math.random() * 9.1,
+    targetBot: 3.2 + Math.random() * 9.1,
+    timer: Math.random() * 0.65,
+    offsetY: (Math.random() - 0.5) * 2.6,
+    targetOffY: (Math.random() - 0.5) * 3.25
+  }));
+
+  let cfPulseRaf = null;
+  let cfLastNow = 0;
+  let cfBgTime = 0;
+
+  function drawCfFrame(now) {
+    if (confideSheet.style.display !== 'flex') { cfPulseRaf = null; return; }
+    const dt = Math.min(0.05, (now - cfLastNow) * 0.001);
+    cfLastNow = now;
+    cfBgTime += dt * cfCfg.bgSpeed;
+    const barDt = dt * Math.max(0.0, cfCfg.pulseSpeed);
+
+    renderCfBg(cfBgTime);
+
+    const rect = cfPulseCanvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(160, Math.round(rect.width));
+    const H = Math.max(46, Math.round(rect.height));
+    if (cfPulseCanvas.width !== W * dpr || cfPulseCanvas.height !== H * dpr) {
+      cfPulseCanvas.width = W * dpr;
+      cfPulseCanvas.height = H * dpr;
+    }
+    const pctx = cfPulseCanvas.getContext('2d');
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pctx.clearRect(0, 0, W, H);
+
+    const colRgb = hexToRgb(cfCfg.pulseColor);
+    const strokeCol = `rgba(${colRgb[0]},${colRgb[1]},${colRgb[2]},0.92)`;
+    const midY = H * 0.5;
+    const maxHalf = H * 0.28;
+
+    // 22 rounded vertical bars centered cleanly without horizontal lead lines
+    const padX = 4;
+    const barAreaX0 = padX;
+    const barAreaX1 = W - padX;
+    const barAreaW = Math.max(60, barAreaX1 - barAreaX0);
+    const step = barAreaW / (BAR_COUNT - 1);
+
+    pctx.strokeStyle = strokeCol;
+    pctx.lineCap = 'round';
+
+    // Independent asymmetric vertical rounded bars breathing organically (half height, 80% thickness!)
+    const smoothLerp = 1 - Math.exp(-barDt * 4.2);
+    pctx.lineWidth = Math.max(1.4, Math.min(2.08, step * 0.32));
+
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const b = cfBars[i];
+      if (barDt > 0) {
+        b.timer -= barDt;
+        if (b.timer <= 0) {
+          // Gentle tapered profile so ends feel balanced while middle stays rich & unpredictable
+          const u = i / (BAR_COUNT - 1);
+          const env = 0.58 + 0.42 * Math.sin(u * Math.PI);
+          const spike = Math.random() < 0.16 ? 1.25 : 1.0;
+          b.targetTop = (1.3 + Math.random() * 9.1) * env * spike;
+          b.targetBot = (1.3 + Math.random() * 9.1) * env * spike;
+          b.targetOffY = (Math.random() - 0.5) * 4.2 * env;
+          b.timer = 0.28 + Math.random() * 0.62;
+        }
+        b.top += (b.targetTop - b.top) * smoothLerp;
+        b.bot += (b.targetBot - b.bot) * smoothLerp;
+        b.offsetY += (b.targetOffY - b.offsetY) * smoothLerp;
+      }
+      const x = barAreaX0 + i * step;
+      const y1 = Math.max(3, midY + b.offsetY - Math.min(maxHalf, b.top));
+      const y2 = Math.min(H - 3, midY + b.offsetY + Math.min(maxHalf, b.bot));
+      pctx.beginPath();
+      pctx.moveTo(x, y1);
+      pctx.lineTo(x, y2);
+      pctx.stroke();
+    }
+
+    cfPulseRaf = requestAnimationFrame(drawCfFrame);
+  }
+
+  function openConfide() {
+    confideSheet.style.display = 'flex';
+    cfLastNow = performance.now();
+    if (cfPulseRaf === null) cfPulseRaf = requestAnimationFrame(drawCfFrame);
+  }
+  function closeConfide() {
+    confideSheet.style.display = 'none';
+  }
+  confideCloseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeConfide();
+  });
+  confideForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = (confideInput.value || '').trim();
+    if (!msg) return;
+    const u = document.createElement('div');
+    u.className = 'cf-bubble me';
+    const us = document.createElement('span');
+    us.textContent = msg;
+    u.appendChild(us);
+    confideLog.appendChild(u);
+    confideInput.value = '';
+    const r = document.createElement('div');
+    r.className = 'cf-bubble ai';
+    const rs = document.createElement('span');
+    rs.textContent = '들어 두었어요. AI 연결과 성격 설정이 끝나면 이 자리에서 바로 다정하게 답해 드릴게요.';
+    r.appendChild(rs);
+    confideLog.appendChild(r);
+    confideLog.scrollTo({ top: confideLog.scrollHeight, behavior: 'smooth' });
+  });
+
+  // Tap CONFIDE (idx 5 — right above Aura tab!) directly when menu is open & not dragging!
+  const confidePill = menuPills[5];
+  let confideTapStartY = 0;
+  let confideTapMoved = false;
+  confidePill.addEventListener('pointerdown', (e) => {
+    confideTapStartY = e.clientY;
+    confideTapMoved = false;
+  });
+  confidePill.addEventListener('pointermove', (e) => {
+    if (Math.abs(e.clientY - confideTapStartY) > 6) confideTapMoved = true;
+  });
+  confidePill.addEventListener('pointerup', () => {
+    if (menuOpen && !confideTapMoved) {
+      openConfide();
+    }
+  });
+
+  // --- Admin PIN Lock / Login (SHA-256 hashed in localStorage, session unlocked in sessionStorage) ---
+  const ADMIN_HASH_KEY = 'doshi_admin_pin_hash_v1';
+  const ADMIN_SESSION_KEY = 'doshi_admin_unlocked_v1';
+  const adminPinBtn = document.getElementById('adminPinBtn');
+  const adminModal = document.getElementById('adminModal');
+  const adminModalTitle = document.getElementById('adminModalTitle');
+  const adminModalDesc = document.getElementById('adminModalDesc');
+  const adminPinInput = document.getElementById('adminPinInput');
+  const adminPinErr = document.getElementById('adminPinErr');
+  const adminCancelBtn = document.getElementById('adminCancelBtn');
+  const adminConfirmBtn = document.getElementById('adminConfirmBtn');
+  let adminModalMode = 'login'; // 'set' | 'login'
+
+  async function hashPin(pin) {
+    if (window.crypto && crypto.subtle) {
+      const buf = new TextEncoder().encode('doshi:' + pin);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 2166136261;
+    for (let i = 0; i < pin.length; i++) {
+      h ^= pin.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'fnv:' + (h >>> 0).toString(16);
+  }
+  function getStoredAdminHash() {
+    try { return localStorage.getItem(ADMIN_HASH_KEY) || ''; } catch (_) { return ''; }
+  }
+  function isAdminUnlocked() {
+    if (!getStoredAdminHash()) return true;
+    try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (_) { return false; }
+  }
+  function syncAdminChip() {
+    const hasPin = !!getStoredAdminHash();
+    const unlocked = isAdminUnlocked();
+    if (!hasPin) {
+      colorChipBtn.textContent = '아우라 · 탭 조절';
+      colorChipBtn.style.opacity = '1';
+      adminPinBtn.textContent = '관리자 PIN 설정';
+    } else if (unlocked) {
+      colorChipBtn.textContent = '아우라 · 탭 조절';
+      colorChipBtn.style.opacity = '1';
+      adminPinBtn.textContent = '로그아웃 (잠그기)';
+    } else {
+      colorChipBtn.textContent = 'ADMIN';
+      colorChipBtn.style.opacity = '0.32';
+      colorChipBtn.style.fontSize = '10px';
+      colorChipBtn.style.letterSpacing = '0.12em';
+    }
+  }
+  function openAdminModal(mode) {
+    adminModalMode = mode;
+    adminPinInput.value = '';
+    adminPinErr.textContent = '';
+    if (mode === 'set') {
+      adminModalTitle.textContent = '관리자 PIN 설정';
+      adminModalDesc.textContent = '4자리 이상 숫자/문자로 잠금을 설정해요.';
+    } else {
+      adminModalTitle.textContent = '관리자 로그인';
+      adminModalDesc.textContent = 'PIN을 입력하면 조절 패널이 열려요.';
+    }
+    adminModal.style.display = 'flex';
+    setTimeout(() => adminPinInput.focus(), 60);
+  }
+  function closeAdminModal() {
+    adminModal.style.display = 'none';
+    adminPinInput.value = '';
+  }
+
+  adminPinBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (getStoredAdminHash() && isAdminUnlocked()) {
+      try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
+      tunerOpen = false;
+      renderMenu();
+      syncAdminChip();
+    } else {
+      openAdminModal('set');
+    }
+  });
+  adminCancelBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeAdminModal();
+  });
+  adminConfirmBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const val = (adminPinInput.value || '').trim();
+    if (val.length < 4) {
+      adminPinErr.textContent = '4자리 이상 입력해 주세요.';
+      return;
+    }
+    const h = await hashPin(val);
+    if (adminModalMode === 'set') {
+      try {
+        localStorage.setItem(ADMIN_HASH_KEY, h);
+        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+      } catch (_) {}
+      closeAdminModal();
+      syncAdminChip();
+    } else {
+      if (h === getStoredAdminHash()) {
+        try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (_) {}
+        closeAdminModal();
+        tunerOpen = true;
+        renderMenu();
+        syncAdminChip();
+      } else {
+        adminPinErr.textContent = 'PIN이 일치하지 않아요.';
+      }
+    }
+  });
+  adminPinInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') adminConfirmBtn.click();
+  });
+
+  colorChipBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (getStoredAdminHash() && !isAdminUnlocked()) {
+      openAdminModal('login');
+      return;
+    }
+    tunerOpen = true;
+    renderMenu();
+  });
+  syncAdminChip();
+  closeColorBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tunerOpen = false;
+    renderMenu();
+  });
+
+  // --- Translucent Glass 三 Button (independent glass opacity, 三 icon stays 100% crisp!) ---
+  const menuIconBtn = document.getElementById('menuIconBtn');
+  const btnGlassOpSlider = document.getElementById('btnGlassOpSlider');
+  const btnGlassOpNum = document.getElementById('btnGlassOpNum');
+  const openDropSlider = document.getElementById('openDropSlider');
+  const openDropNum = document.getElementById('openDropNum');
+  const BTN_V2_KEY = 'doshi_v2_btn_cfg';
+  let btnCfg = { glassOpacity: 1.0 };
+  try {
+    const sb = localStorage.getItem(BTN_V2_KEY);
+    if (sb) {
+      const pb = JSON.parse(sb);
+      if (pb && typeof pb.glassOpacity === 'number') {
+        btnCfg.glassOpacity = Math.max(0, Math.min(1, pb.glassOpacity));
+      }
+    }
+  } catch (_) {}
+  function saveBtnCfg() {
+    try { localStorage.setItem(BTN_V2_KEY, JSON.stringify(btnCfg)); } catch (_) {}
+  }
+  function setBtnGlassOpPct(pct, save) {
+    const c = Math.max(0, Math.min(100, Math.round(Number(pct))));
+    if (Number.isNaN(c)) return;
+    btnCfg.glassOpacity = c / 100;
+    menuIconBtn.style.setProperty('--btn-glass-op', btnCfg.glassOpacity.toFixed(2));
+    btnGlassOpSlider.value = btnCfg.glassOpacity.toFixed(2);
+    btnGlassOpNum.value = String(c);
+    if (save) saveBtnCfg();
+  }
+  btnGlassOpSlider.addEventListener('input', (e) => setBtnGlassOpPct(Number(e.target.value) * 100, false));
+  btnGlassOpSlider.addEventListener('change', (e) => setBtnGlassOpPct(Number(e.target.value) * 100, true));
+  btnGlassOpNum.addEventListener('input', (e) => { if (e.target.value !== '') setBtnGlassOpPct(e.target.value, false); });
+  btnGlassOpNum.addEventListener('change', (e) => setBtnGlassOpPct(e.target.value, true));
+  setBtnGlassOpPct(btnCfg.glassOpacity * 100, false);
+
+  function setOpenDrop(px, save) {
+    const n = Math.max(20, Math.min(360, Math.round(Number(px))));
+    if (Number.isNaN(n)) return;
+    tabsCfg.openDrop = n;
+    openDropSlider.value = String(Math.max(60, Math.min(300, n)));
+    openDropNum.value = String(n);
+    renderMenu();
+    if (save) saveTabsCfg();
+  }
+  openDropSlider.addEventListener('input', (e) => setOpenDrop(e.target.value, false));
+  openDropSlider.addEventListener('change', (e) => setOpenDrop(e.target.value, true));
+  openDropNum.addEventListener('input', (e) => { if (e.target.value !== '') setOpenDrop(e.target.value, false); });
+  openDropNum.addEventListener('change', (e) => setOpenDrop(e.target.value, true));
+  setOpenDrop(tabsCfg.openDrop, false);
+
+  menuIconBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+  menuIconBtn.addEventListener('pointerup', (e) => e.stopPropagation());
+  menuIconBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stopSpring();
+    menuOpen = !menuOpen;
+    focusPos = 0;
+    syncSpringToFocus(focusPos);
+    renderMenu();
+  });
+
+  renderMenu();
+})();
+</script>
+</body>
+</html>
